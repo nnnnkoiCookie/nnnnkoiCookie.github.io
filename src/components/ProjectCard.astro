@@ -1,0 +1,84 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import config from "@/config";
+
+type Props = { project: CollectionEntry<"projects"> };
+const { project } = Astro.props;
+const {
+  title,
+  description,
+  stack,
+  status,
+  kind,
+  cover,
+  coverAlt,
+  github,
+  demo,
+} = project.data;
+const locale = Astro.currentLocale ?? config.site.lang;
+const href = getRelativeLocaleUrl(locale, `projects/${project.id}`);
+---
+
+<article class:list={["project-entry", { "with-cover": cover }]}>
+  {
+    cover && (
+      <a href={href} aria-label={title}>
+        <img
+          src={cover}
+          alt={coverAlt || title}
+          width="480"
+          height="300"
+          loading="lazy"
+          class="aspect-[8/5] w-full object-contain"
+        />
+      </a>
+    )
+  }
+  <div>
+    <h3 class="text-lg leading-7 font-semibold">
+      <a href={href} class="text-accent hover:underline">{title}</a>
+    </h3>
+    <p class="text-muted-foreground mt-1 text-sm">{kind} · {status}</p>
+    <p class="mt-2 text-base leading-7">{description}</p>
+    {
+      stack.length > 0 && (
+        <p class="text-muted-foreground mt-2 text-sm leading-6">
+          {stack.join(" / ")}
+        </p>
+      )
+    }
+    <div class="text-accent mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
+      <a href={href} class="hover:underline"
+        >[ 详情 ]<span class="sr-only">：{title}</span></a
+      >
+      {
+        github && (
+          <a href={github} class="hover:underline">
+            [ 代码 ]
+          </a>
+        )
+      }
+      {
+        demo && (
+          <a href={demo} class="hover:underline">
+            [ 演示 ]
+          </a>
+        )
+      }
+    </div>
+  </div>
+</article>
+
+<style>
+  .project-entry {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 640px) {
+    .with-cover {
+      grid-template-columns: 180px minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+  }
+</style>

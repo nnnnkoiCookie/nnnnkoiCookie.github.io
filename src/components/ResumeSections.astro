@@ -1,0 +1,140 @@
+---
+import { education, skills, awards, updates } from "@/data/profile";
+import { getProjects } from "@/utils/getProjects";
+import { getCollection } from "astro:content";
+import { getSortedPosts } from "@/utils/getSortedPosts";
+import { getPostUrl } from "@/utils/getPostPaths";
+import { formatContentDate } from "@/utils/content-date.mjs";
+import ResumeSection from "./ResumeSection.astro";
+import ProjectCard from "./ProjectCard.astro";
+
+type Props = { printable?: boolean };
+const { printable = false } = Astro.props;
+const projects = (await getProjects()).filter(project =>
+  printable ? project.data.includeInCV : project.data.featured
+);
+const notes = printable
+  ? []
+  : getSortedPosts(await getCollection("posts"))
+      .sort(
+        (a, b) =>
+          Number(Boolean(b.data.featured)) - Number(Boolean(a.data.featured))
+      )
+      .slice(0, 4);
+---
+
+{
+  education.length > 0 && (
+    <ResumeSection id="education" title="教育背景" {printable}>
+      {education.map(item => (
+        <div class="entry">
+          <div class="entry-heading">
+            <h3>
+              {[item.school, item.major, item.degree]
+                .filter(Boolean)
+                .join(" · ")}
+            </h3>
+            {item.period && <span class="entry-time">{item.period}</span>}
+          </div>
+          {item.details && item.details.length > 0 && (
+            <ul class="resume-points">
+              {item.details.map(detail => (
+                <li>{detail}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ))}
+    </ResumeSection>
+  )
+}
+{
+  projects.length > 0 && (
+    <ResumeSection id="selected-work" title="项目经历" {printable}>
+      {projects.map(project => (
+        <ProjectCard {project} variant={printable ? "cv" : "summary"} />
+      ))}
+      {!printable && (
+        <a class="more-link" href="/projects/">
+          查看全部项目 <span aria-hidden="true">→</span>
+        </a>
+      )}
+    </ResumeSection>
+  )
+}
+{
+  skills.length > 0 && (
+    <ResumeSection id="skills" title="专业技能" {printable}>
+      <ul class="resume-points">
+        {skills.map(item => (
+          <li>
+            <strong>{item.title}</strong>　{item.description}
+          </li>
+        ))}
+      </ul>
+    </ResumeSection>
+  )
+}
+{
+  awards.length > 0 && (
+    <ResumeSection id="awards" title="竞赛与荣誉" {printable}>
+      <table class="awards">
+        <thead>
+          <tr>
+            <th>类别</th>
+            <th>奖项</th>
+            <th>级别 / 时间</th>
+          </tr>
+        </thead>
+        <tbody>
+          {awards.map(item => (
+            <tr>
+              <td>{item.category}</td>
+              <td>{item.name}</td>
+              <td>{item.period}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </ResumeSection>
+  )
+}
+{
+  notes.length > 0 && (
+    <ResumeSection id="notes" title="学习笔记">
+      <ul class="resume-notes">
+        {notes.map(note => (
+          <li>
+            <a href={getPostUrl(note.id, note.filePath, Astro.currentLocale)}>
+              {note.data.title}
+            </a>
+            <time datetime={note.data.pubDatetime.toISOString()}>
+              {formatContentDate(note.data.pubDatetime)}
+            </time>
+          </li>
+        ))}
+      </ul>
+      <a class="more-link" href="/notes/">
+        浏览全部笔记 <span aria-hidden="true">→</span>
+      </a>
+    </ResumeSection>
+  )
+}
+{
+  !printable && updates.length > 0 && (
+    <ResumeSection id="updates" title="近况">
+      <ul class="resume-notes">
+        {updates.map(item => (
+          <li>
+            {item.href ? (
+              <a href={item.href}>{item.text}</a>
+            ) : (
+              <span>{item.text}</span>
+            )}
+            <span>{item.date}</span>
+          </li>
+        ))}
+      </ul>
+    </ResumeSection>
+  )
+}

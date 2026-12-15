@@ -1,47 +1,29 @@
 ---
-import { getCollection } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Breadcrumb from "@/components/Breadcrumb.astro";
-import Main from "@/components/Main.astro";
-import Footer from "@/components/Footer.astro";
+import ProfileLayout from "@/layouts/ProfileLayout.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
-import config from "@/config";
-import { isPublished } from "@/utils/content-date.mjs";
-
-const projects = (
-  await getCollection("projects", ({ data }) => isPublished(data))
-).sort(
-  (a, b) =>
-    Number(b.data.featured) - Number(a.data.featured) ||
-    b.data.order - a.data.order ||
-    b.data.pubDatetime.getTime() - a.data.pubDatetime.getTime()
-);
+import { getProjects } from "@/utils/getProjects";
+import { profile } from "@/data/profile";
+const projects = await getProjects();
 ---
 
-<Layout
-  title={`项目 | ${config.site.title}`}
-  description="Hu Xiaowei 的项目实践与作品记录。"
+<ProfileLayout
+  title={`项目经历 | ${profile.name}`}
+  description="大场景三维重建课题、实时渲染课程与个人项目。"
 >
-  <Header />
-  <Breadcrumb />
-  <Main
-    pageTitle="研究与实践"
-    pageDesc="大场景三维重建课题、实时渲染学习与个人项目。各条目注明当前进展。"
-  >
+  <h1>项目经历</h1>
+  <nav class="project-index" aria-label="项目快速索引">
     {
-      projects.length > 0 ? (
-        <div class="space-y-8">
-          {projects.map(project => (
-            <ProjectCard {project} />
-          ))}
-        </div>
-      ) : (
-        <p class="border-border text-muted-foreground rounded-2xl border border-dashed p-6">
-          项目内容正在整理中。
-        </p>
-      )
+      projects.map(project => (
+        <a href={`#project-${project.id}`}>{project.data.title}</a>
+      ))
     }
-  </Main>
-  <Footer />
-</Layout>
+  </nav>
+  {
+    projects.map(project => (
+      <section class="project-group" id={`project-${project.id}`}>
+        <h2 class="project-kind">{project.data.kind}</h2>
+        <ProjectCard {project} />
+      </section>
+    ))
+  }
+</ProfileLayout>

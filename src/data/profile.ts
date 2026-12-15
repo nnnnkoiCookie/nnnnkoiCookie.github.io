@@ -1,19 +1,38 @@
-/** Only fill fields you want to make public. Empty contact fields are hidden. */
+/** Public information shared by the homepage and the printable CV. */
 export const profile = {
   name: "Hu Xiaowei",
-  headline: "大场景三维重建 · 实时渲染",
+  headline: "研究生 · 大场景三维重建",
+  target: "游戏图形与实时渲染",
   intro:
-    "目前的研究生课题聚焦大场景 3D Gaussian Splatting 重建。正在学习 GAMES202，逐步积累实时渲染实践，希望向游戏图形与渲染方向发展。",
+    "Hu Xiaowei 的在线简历。研究大场景 3D Gaussian Splatting 重建，学习 GAMES202，求职方向为游戏图形与实时渲染。",
   bio: [
-    "我目前的研究生课题主要聚焦大场景 3D Gaussian Splatting（3DGS）重建，关注三维场景表示、重建质量与渲染效率。",
-    "正在学习 GAMES202：高质量实时渲染，希望将三维重建研究与实时图形实践相互联系，逐步向游戏图形与渲染方向发展。这里记录我的研究、项目实践与学习笔记。",
+    "我是一名在读研究生，课题是大场景 3D Gaussian Splatting（3DGS）重建。我关注相机从远景推向近景时，如何保留场景细节，同时控制显存占用和每帧的渲染时间。",
+    "我正在学习 GAMES202《高质量实时渲染》，尤其关注游戏中光照、阴影和材质的表现，以及它们对帧率的影响。",
   ],
   github: "https://github.com/nnnnkoiCookie",
   email: "",
+  location: "",
+  availability: "",
   resumeUrl: "",
-  education: "",
   avatar: "",
 };
 
-/** Add real milestones only; an empty list hides the News section. */
+export type Education = {
+  degree: string;
+  school?: string;
+  major?: string;
+  period?: string;
+  details?: string[];
+};
+
+export const education: Education[] = [
+  {
+    degree: "研究生在读",
+    details: ["研究方向为大场景三维重建与新视角合成。"],
+  },
+];
+
+// Add only public entries. Empty sections are omitted.
+export const awards: { category: string; name: string; period: string }[] = [];
+export const skills: { title: string; description: string }[] = [];
 export const updates: { date: string; text: string; href?: string }[] = [];

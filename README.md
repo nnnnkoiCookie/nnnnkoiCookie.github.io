@@ -33,6 +33,7 @@ npm run preview
 ## 内容位置
 
 - `src/pages/index.astro`：求职展示首页
+- `src/pages/cv.astro`：在线简历与打印版，共用个人资料和公开项目
 - `src/data/profile.ts`：姓名、方向、简介、公开邮箱与简历入口；空字段自动隐藏
 - `src/content/pages/about.md`：个人介绍
 - `src/content/projects/`：项目内容

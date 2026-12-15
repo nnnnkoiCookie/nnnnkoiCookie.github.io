@@ -1,0 +1,140 @@
+---
+import { profile, education } from "@/data/profile";
+import Github from "@/assets/icons/socials/github.svg";
+import Mail from "@/assets/icons/socials/mail.svg";
+import FileIcon from "@/assets/icons/IconResume.svg";
+const school = education[0]?.school;
+---
+
+<aside class="identity" aria-label="个人资料">
+  <img
+    class="portrait"
+    width="176"
+    height="176"
+    src={profile.avatar || "/images/terrain.svg"}
+    alt={profile.avatar ? profile.name : ""}
+    fetchpriority="high"
+  />
+  <div class="identity-info">
+    <p class="person-name">{profile.name}</p>
+    <p>{profile.headline}</p>
+    <p>{profile.target}</p>
+    <ul class="profile-links">
+      {
+        school && (
+          <li>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m2 9 10-6 10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20" />
+            </svg>
+            {school}
+          </li>
+        )
+      }
+      {
+        profile.location && (
+          <li>
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <>
+                <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="2.5" />
+              </>
+            </svg>
+            {profile.location}
+          </li>
+        )
+      }
+      {
+        profile.email && (
+          <li>
+            <a href={`mailto:${profile.email}`}>
+              <Mail aria-hidden="true" />
+              邮箱
+            </a>
+          </li>
+        )
+      }
+      <li><a href={profile.github}><Github aria-hidden="true" />GitHub</a></li>
+      <li><a href="/cv/"><FileIcon aria-hidden="true" />我的简历</a></li>
+    </ul>
+  </div>
+</aside>
+
+<style>
+  .identity {
+    display: flex;
+    gap: 1.1rem;
+    align-items: center;
+    color: var(--muted-foreground);
+    font-size: 0.93rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+  .portrait {
+    width: 5.5rem;
+    height: auto;
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    padding: 4px;
+    object-fit: cover;
+    flex: none;
+  }
+  .person-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--section-heading);
+    margin-bottom: 0.3rem;
+  }
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-top: 0.55rem;
+  }
+  .profile-links li,
+  .profile-links a {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .profile-links a {
+    color: var(--foreground);
+  }
+  .profile-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .profile-links :global(svg) {
+    width: 1.1rem;
+    height: 1.1rem;
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  @media (min-width: 925px) {
+    .identity {
+      display: block;
+      align-self: start;
+      position: sticky;
+      top: 6.25rem;
+    }
+    .portrait {
+      width: min(100%, 172px);
+      padding: 5px;
+    }
+    .person-name {
+      margin: 1.1rem 0 0.45rem;
+      font-size: 1.4rem;
+    }
+    .profile-links {
+      flex-direction: column;
+      margin-top: 1.15rem;
+      gap: 0.5rem;
+    }
+  }
+</style>

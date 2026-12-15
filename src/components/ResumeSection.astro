@@ -1,0 +1,20 @@
+---
+type Props = { id: string; title: string; printable?: boolean };
+const { id, title, printable } = Astro.props;
+---
+
+{
+  printable ? (
+    <section id={id} class="resume-section">
+      <h2 class="section-title">{title}</h2>
+      <slot />
+    </section>
+  ) : (
+    <details id={id} class="resume-section" open>
+      <summary class="section-title">
+        <h2>{title}</h2>
+      </summary>
+      <slot />
+    </details>
+  )
+}

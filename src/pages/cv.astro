@@ -1,0 +1,48 @@
+---
+import ProfileLayout from "@/layouts/ProfileLayout.astro";
+import ResumeSections from "@/components/ResumeSections.astro";
+import { profile } from "@/data/profile";
+---
+
+<ProfileLayout
+  title={`我的简历 | ${profile.name}`}
+  description={profile.intro}
+  printable
+>
+  <div class="cv-title">
+    <h1>{profile.name}</h1>
+    <div class="print-actions">
+      {profile.resumeUrl && <a href={profile.resumeUrl}>下载 PDF</a>}
+      <button type="button" id="print-cv">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linejoin="round"
+        >
+          <path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM16 11.5h2"></path>
+        </svg>打印 / 保存为 PDF
+      </button>
+    </div>
+  </div>
+  <div class="cv-contact">
+    <a href="/">nnnnkoicookie.github.io</a>
+    <a href={profile.github}>GitHub · {profile.github.split("/").pop()}</a>
+    {profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>}
+    {profile.location && <span>{profile.location}</span>}
+  </div>
+  <p class="cv-target"><strong>求职意向</strong> {profile.target}</p>
+  {profile.availability && <p>{profile.availability}</p>}
+  <ResumeSections printable />
+</ProfileLayout>
+<script>
+  document.addEventListener("astro:page-load", () => {
+    document
+      .querySelector("#print-cv")
+      ?.addEventListener("click", () => window.print());
+  });
+</script>

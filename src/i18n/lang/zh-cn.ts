@@ -3,10 +3,10 @@ import type { UIStrings } from "../types";
 export default {
   nav: {
     home: "首页",
-    projects: "项目",
+    projects: "项目经历",
     posts: "学习笔记",
     tags: "标签",
-    about: "关于",
+    about: "关于我",
     archives: "归档",
     search: "搜索",
   },

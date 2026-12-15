@@ -1,0 +1,26 @@
+---
+import Layout from "./Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import ProfileSidebar from "@/components/ProfileSidebar.astro";
+import "@/styles/resume.css";
+type Props = {
+  title: string;
+  description?: string;
+  ogImage?: string;
+  canonicalURL?: string;
+  printable?: boolean;
+};
+const { printable = false, ...meta } = Astro.props;
+---
+
+<Layout {...meta}>
+  <Header />
+  <div class:list={["profile-layout", "site-frame", { "print-cv": printable }]}>
+    <ProfileSidebar />
+    <main id="main-content" class="resume-content">
+      <slot />
+    </main>
+  </div>
+  <Footer />
+</Layout>

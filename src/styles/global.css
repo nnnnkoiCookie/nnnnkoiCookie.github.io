@@ -34,8 +34,14 @@
   @apply underline decoration-wavy decoration-2 underline-offset-8;
 }
 
+.site-frame {
+  width: min(100%, 1216px);
+  margin-inline: auto;
+  padding-inline: clamp(1.15rem, 4vw, 2.5rem);
+}
+
 :target {
-  scroll-margin-block: 1rem;
+  scroll-margin-block-start: 5.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

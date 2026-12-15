@@ -50,7 +50,16 @@ src/content/notes/astro/content-collections.md
 
 目前项目页是研究方向和学习状态的真实介绍；笔记是记录框架与学习路线，没有补写实验指标或课程完成情况。
 
-首页采用简洁的学术主页布局，参考 [Letian Huang](https://letianhuang.github.io/) 的窄版单栏、简短介绍与项目条目组织。没有复制其个人资料、论文或图片。项目可添加 `cover: "/images/projects/example.webp"` 和 `coverAlt`；添加图片后自动显示为左图右文，未添加时保持文字条目。`github` 和 `demo` 字段分别显示代码和演示链接。
+## 在线简历
+
+首页参考 [刘欣然的在线简历](https://linsensn.github.io/) 的内容组织。桌面版左侧展示个人资料，右侧的教育、项目和笔记栏目可折叠。手机上资料栏移到正文上方。默认山景是本站的图形标志，可在 `profile.avatar` 改成自己的照片。
+
+- `src/data/profile.ts` 中，`profile.bio` 用于首页介绍，`target` 用于求职意向，`availability` 可写到岗时间。按从近到远的顺序填写 `education`，每段可包含 `school`、`major`、`degree`、`period`、`details`。学校、地区、邮箱和 PDF 留空时不占位置。
+- `skills`、`awards` 数组控制专业技能与竞赛荣誉，填入真实条目后会同时出现在首页和简历。近况 `updates` 只在首页展示。
+- 在项目 Markdown 中指定 `includeInCV: true` 才会在在线简历中展示，`highlights` 为简历要点列表，`relatedNote` 是笔记 ID（例如 `3dgs-research-notes`）。`period` 可填写项目实际起止时间，留空时显示 `status`。文章发布日期与项目时间相互独立。
+- `/cv/` 是独立的在线简历页面，可以通过“打印 / 保存为 PDF”生成纸质版。若另有正式的求职 PDF，可配置 `profile.resumeUrl` 添加直达链接。
+
+项目可添加 `cover: "/images/projects/example.webp"` 和 `coverAlt`；添加图片后自动显示为左图右文，未添加时保持文字条目。`github` 和 `demo` 字段分别显示代码和演示链接。
 
 ## 图片与附件
 

@@ -1,249 +1,30 @@
 ---
-import { getCollection } from "astro:content";
-import Layout from "@/layouts/Layout.astro";
-import Header from "@/components/Header.astro";
-import Footer from "@/components/Footer.astro";
-import ProjectCard from "@/components/ProjectCard.astro";
-import { getSortedPosts } from "@/utils/getSortedPosts";
-import { getPostUrl } from "@/utils/getPostPaths";
-import { formatContentDate, isPublished } from "@/utils/content-date.mjs";
-import { profile, updates } from "@/data/profile";
-
-const notes = getSortedPosts(await getCollection("posts"))
-  .sort(
-    (a, b) =>
-      Number(Boolean(b.data.featured)) - Number(Boolean(a.data.featured))
-  )
-  .slice(0, 4);
-const projects = (
-  await getCollection("projects", ({ data }) => isPublished(data))
-)
-  .filter(({ data }) => data.featured)
-  .sort((a, b) => b.data.order - a.data.order);
+import ProfileLayout from "@/layouts/ProfileLayout.astro";
+import ResumeSections from "@/components/ResumeSections.astro";
+import { profile } from "@/data/profile";
 ---
 
-<Layout
-  title={`${profile.name} | 三维重建与实时渲染`}
+<ProfileLayout
+  title={`${profile.name} | ${profile.target}`}
   description={profile.intro}
 >
-  <Header />
-  <main id="main-content" class="app-layout pb-14">
-    <section class="profile-intro pt-9 sm:pt-12" aria-labelledby="intro-title">
-      {
-        profile.avatar && (
-          <img
-            src={profile.avatar}
-            alt={profile.name}
-            width="200"
-            height="240"
-            class="profile-photo"
-          />
-        )
+  <section class="intro" aria-labelledby="intro-title">
+    <h1 id="intro-title">{profile.name}</h1>
+    {profile.bio.map(paragraph => <p>{paragraph}</p>)}
+    <p>
+      希望从事<strong>{profile.target}</strong>相关的工作。{
+        profile.availability
       }
-      <h1
-        id="intro-title"
-        class="text-3xl font-medium tracking-tight sm:text-4xl"
-      >
-        {profile.name}
-      </h1>
-      <p class="text-muted-foreground mt-3 text-lg">
-        {profile.headline}
-      </p>
-      {profile.education && <p class="mt-2">{profile.education}</p>}
-      <div class="mt-6 space-y-3 leading-8">
-        {profile.bio.map(paragraph => <p>{paragraph}</p>)}
-      </div>
-      <div
-        class="text-accent mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm"
-        aria-label="个人链接"
-      >
-        <a href={profile.github} class="hover:underline">GitHub</a>
-        {
-          profile.email && (
-            <a href={`mailto:${profile.email}`} class="hover:underline">
-              {profile.email}
-            </a>
-          )
-        }
-        {
-          profile.resumeUrl && (
-            <a href={profile.resumeUrl} class="hover:underline">
-              简历 / CV
-            </a>
-          )
-        }
-        <a href="/about/" class="hover:underline">更多介绍</a>
-      </div>
-    </section>
-
-    {
-      updates.length > 0 && (
-        <section class="home-section" aria-labelledby="updates-title">
-          <h2 id="updates-title" class="section-title">
-            近况 <span>News</span>
-          </h2>
-          <ul class="space-y-3">
-            {updates.map(update => (
-              <li class="grid gap-1 text-sm leading-7 sm:grid-cols-[7rem_1fr] sm:gap-5">
-                <span class="text-muted-foreground">{update.date}</span>
-                <span>
-                  {update.href ? (
-                    <a href={update.href} class="text-accent hover:underline">
-                      {update.text}
-                    </a>
-                  ) : (
-                    update.text
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )
+    </p>
+    <div class="resume-callout">
+      <a href="/cv/">查看完整简历 <span aria-hidden="true">→</span></a>
+      {profile.resumeUrl && <a href={profile.resumeUrl}>下载 PDF</a>}
+    </div>
+  </section>
+  <ResumeSections />
+  <p id="contact" class="contact-line">
+    欢迎交流三维重建和游戏渲染，也期待相关岗位的机会。{
+      profile.email && <a href={`mailto:${profile.email}`}>联系我</a>
     }
-
-    <section
-      id="selected-work"
-      class="home-section"
-      aria-labelledby="work-title"
-    >
-      <div class="section-heading">
-        <h2 id="work-title" class="section-title">
-          研究与实践 <span>Research &amp; Projects</span>
-        </h2>
-        <a href="/projects/" class="section-link">全部项目 →</a>
-      </div>
-      <div class="space-y-7">
-        {projects.map(project => <ProjectCard {project} />)}
-      </div>
-    </section>
-
-    <section class="home-section" aria-labelledby="notes-title">
-      <div class="section-heading">
-        <h2 id="notes-title" class="section-title">
-          学习笔记 <span>Notes</span>
-        </h2>
-        <a href="/notes/" class="section-link">全部笔记 →</a>
-      </div>
-      <ul class="space-y-5">
-        {
-          notes.map(note => (
-            <li class="grid gap-1 sm:grid-cols-[8rem_1fr] sm:gap-5">
-              <time
-                datetime={note.data.pubDatetime.toISOString()}
-                class="text-muted-foreground pt-0.5 text-sm"
-              >
-                {formatContentDate(note.data.pubDatetime)}
-              </time>
-              <div>
-                <h3 class="font-medium">
-                  <a
-                    href={getPostUrl(
-                      note.id,
-                      note.filePath,
-                      Astro.currentLocale
-                    )}
-                    class="text-accent hover:underline"
-                  >
-                    {note.data.title}
-                  </a>
-                </h3>
-                <p class="text-muted-foreground mt-1 text-sm leading-7">
-                  {note.data.description}
-                </p>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section id="contact" class="home-section" aria-labelledby="contact-title">
-      <h2 id="contact-title" class="section-title">
-        联系 <span>Contact</span>
-      </h2>
-      <p class="leading-8">
-        欢迎围绕三维重建、实时渲染与游戏图形交流。{
-          profile.email ? (
-            <>
-              <a
-                href={`mailto:${profile.email}`}
-                class="text-accent hover:underline"
-              >
-                {profile.email}
-              </a>
-              。
-            </>
-          ) : (
-            <>
-              可以通过{" "}
-              <a href={profile.github} class="text-accent hover:underline">
-                GitHub
-              </a>{" "}
-              了解我的后续实践。
-            </>
-          )
-        }
-      </p>
-    </section>
-  </main>
-  <Footer />
-</Layout>
-
-<style>
-  .profile-intro::after {
-    content: "";
-    display: block;
-    clear: both;
-  }
-  .profile-photo {
-    float: right;
-    width: 25%;
-    height: auto;
-    margin: 0 0 1.5rem 2rem;
-  }
-  .home-section {
-    margin-top: 2.75rem;
-  }
-  .section-heading {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-    margin-bottom: 1.25rem;
-  }
-  .section-title {
-    color: var(--section-heading);
-    font-size: 1.5rem;
-    font-weight: 500;
-    margin-bottom: 1.25rem;
-  }
-  .section-title span {
-    color: var(--muted-foreground);
-    font-size: 0.875rem;
-    font-weight: 400;
-    margin-left: 0.5rem;
-    white-space: nowrap;
-  }
-  .section-heading .section-title {
-    margin-bottom: 0;
-  }
-  .section-link {
-    color: var(--accent);
-    font-size: 0.875rem;
-  }
-  .section-link:hover {
-    text-decoration: underline;
-  }
-  @media (max-width: 480px) {
-    .profile-photo {
-      width: 28%;
-      margin-left: 1rem;
-    }
-    .section-title span {
-      display: block;
-      margin: 0.25rem 0 0;
-    }
-  }
-</style>
+  </p>
+</ProfileLayout>

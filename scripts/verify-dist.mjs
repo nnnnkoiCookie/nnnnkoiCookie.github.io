@@ -54,6 +54,8 @@ for (const entry of createContentIndex().entries.filter(
 for (const required of [
   "index.html",
   "about/index.html",
+  "cv/index.html",
+  "projects/index.html",
   "projects/large-scene-3dgs/index.html",
   "projects/games202/index.html",
   "notes/index.html",

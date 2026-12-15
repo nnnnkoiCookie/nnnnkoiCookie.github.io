@@ -1,30 +1,43 @@
 ---
 import type { HTMLAttributes } from "astro/types";
-import Socials from "./Socials.astro";
-import { useTranslations } from "@/i18n";
-
-type Props = {
-  noMarginTop?: boolean;
-} & HTMLAttributes<"footer">;
-
+import { profile } from "@/data/profile";
+type Props = { noMarginTop?: boolean } & HTMLAttributes<"footer">;
 const { noMarginTop = false, class: className, ...attrs } = Astro.props;
-
-const t = useTranslations(Astro.currentLocale);
-const currentYear = new Date().getFullYear();
 ---
 
 <footer
-  class:list={["app-layout", { "mt-auto": !noMarginTop }, className]}
+  class:list={["site-footer", { "mt-auto": !noMarginTop }, className]}
   {...attrs}
 >
-  <div
-    class="border-border text-muted-foreground flex flex-col items-center justify-between border-t py-6 text-sm sm:flex-row-reverse sm:py-4"
-  >
-    <Socials />
-    <div class="my-2 flex flex-col items-center whitespace-nowrap sm:flex-row">
-      <span>{t.footer.copyright} &#169; {currentYear}</span>
-      <span class="hidden sm:inline">&nbsp;|&nbsp;</span>
-      <span>{t.footer.allRightsReserved}</span>
-    </div>
+  <div class="site-frame footer-content">
+    <span>© {new Date().getFullYear()} {profile.name}</span>
+    <nav aria-label="页脚">
+      <a href={profile.github}>GitHub</a>
+      <a href="/archives/">笔记归档</a>
+      <a href="/rss.xml">RSS</a>
+    </nav>
   </div>
 </footer>
+<style>
+  .site-footer {
+    background: var(--muted);
+    color: var(--muted-foreground);
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+  .footer-content,
+  nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem 1.4rem;
+  }
+  .footer-content {
+    padding-block: 1.45rem;
+    justify-content: space-between;
+  }
+  a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

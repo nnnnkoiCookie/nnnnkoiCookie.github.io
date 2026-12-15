@@ -1,6 +1,6 @@
 ---
 title: "个人主页与学习笔记"
-description: "面向求职展示和长期学习沉淀的静态个人网站，支持多端维护并为 Obsidian 工作流预留接口。"
+description: "基于 AstroPaper 搭建个人网站，用同一份 Markdown 维护项目和笔记，支持站内搜索与自动发布。"
 pubDatetime: 2026-08-27T00:00:00+08:00
 modDatetime: 2026-08-27T00:00:00+08:00
 featured: false
@@ -14,23 +14,21 @@ stack:
   - Pagefind
   - GitHub Actions
 kind: "个人项目"
-role: "基于 AstroPaper 的配置、改造与维护"
+role: "站点开发与维护"
 github: "https://github.com/nnnnkoiCookie/nnnnkoiCookie.github.io"
 order: 0
+includeInCV: true
+relatedNote: "building-my-personal-site"
+highlights:
+  - "用 Git 在 macOS 与 Windows 间同步源码。构建时转换 Obsidian 双链，校验公开内容和站内链接。"
 ---
 
-## 项目目标
+## 从笔记到网页
 
-这个项目希望解决两个问题：一是为求职场景提供比简历更完整的展示入口，二是让学习笔记不再停留在零散文件中，而是能够经过整理后持续发布。
+我希望在 macOS 和 Windows 上都能维护同一套内容，也希望读者能从项目介绍直接找到相关的研究和学习笔记。
 
-## 方案设计
+- **跨设备写作**。用 Git 同步 Markdown 文件。构建时将相对链接和常用的 Obsidian 双链转换为站内链接。
+- **内容检查**。根据公开标记、草稿状态和发布日期决定哪些项目和笔记生成网页，检查失效链接和缺失的图片。
+- **搜索与发布**。使用 Pagefind 索引公开项目与笔记。推送到主分支后，GitHub Actions 运行测试、构建和页面检查，再部署到 GitHub Pages。
 
-- 使用 Astro 生成静态站点，兼顾加载速度、SEO 和 Markdown 写作体验。
-- 基于 AstroPaper 的博客能力，重新设计面向个人介绍和项目展示的首页。
-- 通过内容集合约束笔记和项目的 Frontmatter，减少跨设备编辑时的格式差异。
-- 使用 GitHub Actions 自动构建并部署到 GitHub Pages。
-- 使用 Git 连接 Windows、macOS 和未来的 Obsidian 知识库。
-
-## 当前状态
-
-源码包含主页、内容集合、公开笔记校验与 GitHub Pages 工作流。该网站持续作为研究与学习记录的发布入口。
+关于内容组织和写作流程，见[为什么搭建这个个人主页](../notes/building-my-personal-site.md)。

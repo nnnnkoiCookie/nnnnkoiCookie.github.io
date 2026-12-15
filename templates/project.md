@@ -11,6 +11,10 @@ stack:
   - 技术一
 role: "我在项目中的角色"
 order: 0
+includeInCV: false
+highlights: []
+# period: "2026.03 – 至今"
+# relatedNote: "my-note"
 # cover: "/images/projects/example.webp"
 # coverAlt: "项目效果图的具体说明"
 ---

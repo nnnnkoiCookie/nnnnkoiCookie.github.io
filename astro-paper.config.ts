@@ -1,12 +1,13 @@
 import { defineAstroPaperConfig } from "./src/types/config";
 
+import { profile } from "./src/data/profile";
+
 export default defineAstroPaperConfig({
   site: {
     url: "https://nnnnkoicookie.github.io/",
-    title: "Hu Xiaowei",
-    description:
-      "Hu Xiaowei 的个人主页：大场景 3DGS 重建研究、GAMES202 学习与实时渲染实践。",
-    author: "Hu Xiaowei",
+    title: profile.name,
+    description: profile.intro,
+    author: profile.name,
     profile: "https://nnnnkoicookie.github.io/",
     ogImage: "default-og.jpg",
     lang: "zh-cn",

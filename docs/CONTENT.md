@@ -38,28 +38,22 @@ src/content/notes/astro/content-collections.md
 
 求职展示中，具体事实和结果比技术名词列表更有价值。没有数据时可以描述可验证的产物，不要补写无法证明的指标。
 
-`kind` 可设为“研究课题”“课程实践”“个人项目”；`status` 可设为“研究中”“学习中”“进行中”“已完成”“持续维护”。只有精选项目显示在首页，列表页显示所有公开项目。项目支持子目录。
-
-## 需要你补充的位置
-
-- `src/data/profile.ts`：个人简介、公开邮箱、教育信息、照片和简历链接。空字段不显示。`avatar` 可填写 `/images/profile.jpg`，对应文件放到 `public/images/`。`updates` 数组维护真实近况；为空时首页隐藏 News 分节。
-- `src/content/pages/about.md`：详细背景、经历和研究兴趣。
-- `src/content/projects/large-scene-3dgs.md`：补充允许公开的方法、个人贡献、效果图与实验条件。
-- `src/content/projects/games202.md`：只列实际完成的作业和扩展，附上课程来源、代码与演示。
-- `public/resume.pdf`：准备好 PDF 后再添加，并将 `profile.resumeUrl` 设为 `/resume.pdf`。
-
-目前项目页是研究方向和学习状态的真实介绍；笔记是记录框架与学习路线，没有补写实验指标或课程完成情况。
+`kind` 可设为“研究课题”“工程项目”“课程实践”“个人项目”；`status` 可设为“研究中”“学习中”“进行中”“已完成”“持续维护”。只有精选项目显示在首页，列表页显示所有公开项目。项目支持子目录。
 
 ## 在线简历
 
-首页参考 [刘欣然的在线简历](https://linsensn.github.io/) 的内容组织。桌面版左侧展示个人资料，右侧的教育、项目和笔记栏目可折叠。手机上资料栏移到正文上方。默认山景是本站的图形标志，可在 `profile.avatar` 改成自己的照片。
+首页参考 [刘欣然的在线简历](https://linsensn.github.io/) 的内容组织。桌面版左侧展示个人资料，右侧的教育、项目和笔记栏目可折叠。手机上资料栏移到正文上方。头像位于 `public/images/hu-xiaowei.jpg`，由 `profile.avatar` 指定。
 
-- `src/data/profile.ts` 中，`profile.bio` 用于首页介绍，`target` 用于求职意向，`availability` 可写到岗时间。按从近到远的顺序填写 `education`，每段可包含 `school`、`major`、`degree`、`period`、`details`。学校、地区、邮箱和 PDF 留空时不占位置。
+- `src/data/profile.ts` 中，`internships` 维护实习经历，`target` 用于求职意向，`availability` 可写到岗时间。按从近到远的顺序填写 `education`，每段可包含 `school`、`major`、`degree`、`period`、`details`。学校、地区、邮箱和 PDF 留空时不占位置。首页开场文字在 `src/pages/index.astro`，详细个人介绍在 `src/content/pages/about.md`。
 - `skills`、`awards` 数组控制专业技能与竞赛荣誉，填入真实条目后会同时出现在首页和简历。近况 `updates` 只在首页展示。
 - 在项目 Markdown 中指定 `includeInCV: true` 才会在在线简历中展示，`highlights` 为简历要点列表，`relatedNote` 是笔记 ID（例如 `3dgs-research-notes`）。`period` 可填写项目实际起止时间，留空时显示 `status`。文章发布日期与项目时间相互独立。
 - `/cv/` 是独立的在线简历页面，可以通过“打印 / 保存为 PDF”生成纸质版。若另有正式的求职 PDF，可配置 `profile.resumeUrl` 添加直达链接。
 
 项目可添加 `cover: "/images/projects/example.webp"` 和 `coverAlt`；添加图片后自动显示为左图右文，未添加时保持文字条目。`github` 和 `demo` 字段分别显示代码和演示链接。
+
+## 项目演示视频
+
+大场景和室内重建分别对应 `src/content/projects/large-scene-3dgs.md` 和 `src/content/projects/rgbd-dense-reconstruction.md`。将可公开的视频放到外部托管服务，在相应文件顶部的 YAML 中添加 `demo: "https://…"`，换成可以直接访问的完整观看链接。首页、简历和项目页会同时显示“查看演示”。没有链接时省略该字段。原始视频、答辩材料和私人简历请留在仓库外。
 
 ## 图片与附件
 

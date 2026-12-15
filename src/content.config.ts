@@ -51,7 +51,9 @@ const projects = defineCollection({
     status: z
       .enum(["研究中", "学习中", "进行中", "已完成", "持续维护"])
       .default("进行中"),
-    kind: z.enum(["研究课题", "课程实践", "个人项目"]).default("个人项目"),
+    kind: z
+      .enum(["研究课题", "工程项目", "课程实践", "个人项目"])
+      .default("个人项目"),
     stack: z.array(z.string()).default([]),
     role: z.string().optional(),
     period: z.string().optional(),

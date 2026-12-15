@@ -10,7 +10,7 @@ import { profile } from "@/data/profile";
   printable
 >
   <div class="cv-title">
-    <h1>{profile.name}</h1>
+    <h1>{profile.name} <span class="cv-name">{profile.englishName}</span></h1>
     <div class="print-actions">
       {profile.resumeUrl && <a href={profile.resumeUrl}>下载 PDF</a>}
       <button type="button" id="print-cv">
@@ -35,7 +35,9 @@ import { profile } from "@/data/profile";
     {profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>}
     {profile.location && <span>{profile.location}</span>}
   </div>
-  <p class="cv-target"><strong>求职意向</strong> {profile.target}</p>
+  <p class="cv-target">
+    <strong>求职意向</strong><span>{profile.target}</span>
+  </p>
   {profile.availability && <p>{profile.availability}</p>}
   <ResumeSections printable />
 </ProfileLayout>

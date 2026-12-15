@@ -5,14 +5,27 @@ import { profile } from "@/data/profile";
 ---
 
 <ProfileLayout
-  title={`${profile.name} | ${profile.target}`}
+  title={`${profile.name} ${profile.englishName} | ${profile.target}`}
   description={profile.intro}
 >
   <section class="intro" aria-labelledby="intro-title">
-    <h1 id="intro-title">{profile.name}</h1>
-    {profile.bio.map(paragraph => <p>{paragraph}</p>)}
+    <h1 id="intro-title">{profile.englishName}</h1>
     <p>
-      希望从事<strong>{profile.target}</strong>相关的工作。{
+      你好，我是<strong>{profile.name}</strong
+      >，浙江理工大学计算机科学与技术专业硕士研究生，目前在浙江大学 CAD&CG
+      国家重点实验室实习。
+    </p>
+    <p>
+      我研究<a href="/projects/large-scene-3dgs/">大场景 3DGS 重建</a
+      >，希望把无人机航拍的全景和地面视角的细节放进同一个三维场景。此前我用 C++
+      和 CUDA 开发了<a href="/projects/rgbd-dense-reconstruction/"
+        >RGB-D 实时稠密重建系统</a
+      >，让室内网格随相机移动实时更新。
+    </p>
+    <p>
+      我正在学习 <a href="/notes/games202-learning-roadmap/"
+        >GAMES202《高质量实时渲染》</a
+      >，希望从事<strong>{profile.target}</strong>相关的工作。{
         profile.availability
       }
     </p>
@@ -23,8 +36,8 @@ import { profile } from "@/data/profile";
   </section>
   <ResumeSections />
   <p id="contact" class="contact-line">
-    欢迎交流三维重建和游戏渲染，也期待相关岗位的机会。{
-      profile.email && <a href={`mailto:${profile.email}`}>联系我</a>
+    欢迎交流三维重建和实时渲染。{
+      profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>
     }
   </p>
 </ProfileLayout>

@@ -57,6 +57,7 @@ for (const required of [
   "cv/index.html",
   "projects/index.html",
   "projects/large-scene-3dgs/index.html",
+  "projects/rgbd-dense-reconstruction/index.html",
   "projects/games202/index.html",
   "notes/index.html",
   "rss.xml",

@@ -15,6 +15,7 @@ includeInCV: false
 highlights: []
 # period: "2026.03 – 至今"
 # relatedNote: "my-note"
+# demo: "https://example.com/demo"
 # cover: "/images/projects/example.webp"
 # coverAlt: "项目效果图的具体说明"
 ---

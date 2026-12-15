@@ -85,9 +85,8 @@ summary.section-title:hover h2 {
   margin-top: 1.35em;
 }
 .entry-heading {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 0.4rem 0.75rem;
   margin-bottom: 0.45rem;
@@ -107,6 +106,7 @@ summary.section-title:hover h2 {
   color: var(--accent);
 }
 .role {
+  white-space: nowrap;
   display: inline-block;
   border-inline-start: 1px solid var(--border);
   padding-inline-start: 0.7em;
@@ -269,8 +269,16 @@ summary.section-title:hover h2 {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+.cv-name {
+  font-size: 0.65em;
+  color: var(--muted-foreground);
+  font-weight: 500;
+  margin-inline-start: 0.4em;
+}
 .cv-target {
-  margin-top: 1rem;
+  display: flex;
+  gap: 0.8em;
+  margin-top: 0.7rem;
 }
 @media (min-width: 760px) {
   .resume-content {
@@ -306,21 +314,37 @@ summary.section-title:hover h2 {
     gap: 0;
   }
   .entry-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.25rem 0.5rem;
+    gap: 0.22rem;
+    grid-template-columns: 1fr;
+    justify-items: start;
   }
-  .entry-heading h3 {
-    font-size: 1.05em;
-  }
-  .entry-heading .role {
-    display: block;
-    margin: 0.34em 0 0;
-    padding: 0;
-    border: 0;
+  .entry-heading .entry-time {
+    padding-inline: 0;
+    background: transparent;
   }
   .entry-heading h3 .role {
-    font-size: 0.86em;
+    display: none;
+  }
+  .awards {
+    font-size: 0.87em;
+  }
+  .awards th,
+  .awards td {
+    padding: 0.42em;
+  }
+  .awards th:first-child,
+  .awards th:last-child {
+    width: 25%;
+  }
+  .entry-heading h3 {
+    text-wrap: balance;
+    font-size: 1.05em;
+  }
+  .entry-heading h1 .role {
+    display: block;
+    margin: 0.36em 0 0;
+    padding: 0;
+    border: 0;
   }
   .section-title {
     font-size: 1.18em;
@@ -333,7 +357,7 @@ summary.section-title:hover h2 {
 @media print {
   @page {
     size: A4;
-    margin: 15mm 16mm;
+    margin: 12mm 15mm;
   }
   html:has(.print-cv),
   html:has(.print-cv) body {
@@ -368,14 +392,11 @@ summary.section-title:hover h2 {
     padding: 0;
   }
   .print-cv .resume-content {
-    font-size: 10.5pt;
-    line-height: 1.55;
+    font-size: 10pt;
+    line-height: 1.42;
   }
   .print-cv h1 {
     font-size: 21pt;
-  }
-  .print-cv .resume-section {
-    margin-top: 1em;
   }
   .print-cv .section-title {
     font-size: 13pt;
@@ -387,7 +408,7 @@ summary.section-title:hover h2 {
     break-inside: avoid;
   }
   .print-cv .entry + .entry {
-    margin-top: 0.9em;
+    margin-top: 0.7em;
   }
   .print-cv .cv-contact {
     display: flex;
@@ -399,5 +420,20 @@ summary.section-title:hover h2 {
   }
   .print-cv .entry-time {
     padding: 0;
+  }
+  .print-cv .resume-points {
+    margin-block: 0.22em;
+  }
+  .print-cv .resume-section {
+    margin-top: 0.85em;
+  }
+  .print-cv .entry-stack {
+    margin-top: 0.1em;
+  }
+  .print-cv .awards {
+    break-inside: avoid;
+  }
+  .print-cv .awards :is(th, td) {
+    padding: 0.17em 0.6em;
   }
 }

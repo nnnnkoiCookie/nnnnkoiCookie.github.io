@@ -1,6 +1,6 @@
-# Hu Xiaowei 的个人主页
+# 胡晓伟的个人主页
 
-基于 [Astro](https://astro.build/) 与 [AstroPaper](https://github.com/satnaing/astro-paper) 的个人主页，展示大场景 3DGS 重建研究与 GAMES202 学习，面向游戏图形与实时渲染方向。站点地址：<https://nnnnkoicookie.github.io/>。
+基于 [Astro](https://astro.build/) 与 [AstroPaper](https://github.com/satnaing/astro-paper) 的个人主页，展示大场景 3DGS 重建、RGB-D 实时稠密重建与 GAMES202 学习，面向游戏图形与实时渲染方向。站点地址：<https://nnnnkoicookie.github.io/>。
 
 ## 技术栈
 

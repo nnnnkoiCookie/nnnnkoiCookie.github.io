@@ -7,14 +7,18 @@ const school = education[0]?.school;
 ---
 
 <aside class="identity" aria-label="个人资料">
-  <img
-    class="portrait"
-    width="176"
-    height="176"
-    src={profile.avatar || "/images/terrain.svg"}
-    alt={profile.avatar ? profile.name : ""}
-    fetchpriority="high"
-  />
+  {
+    profile.avatar && (
+      <img
+        class="portrait"
+        width="176"
+        height="176"
+        src={profile.avatar}
+        alt={profile.name}
+        fetchpriority="high"
+      />
+    )
+  }
   <div class="identity-info">
     <p class="person-name">{profile.name}</p>
     <p>{profile.headline}</p>
@@ -70,13 +74,14 @@ const school = education[0]?.school;
     overflow-wrap: anywhere;
   }
   .portrait {
-    width: 5.5rem;
+    width: clamp(4.6rem, 22vw, 6.25rem);
     height: auto;
     aspect-ratio: 1;
     border: 1px solid var(--border);
     border-radius: 50%;
     padding: 4px;
     object-fit: cover;
+    object-position: center 18%;
     flex: none;
   }
   .person-name {
@@ -115,6 +120,14 @@ const school = education[0]?.school;
     stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  @media (max-width: 924px) {
+    .profile-links li:has(> svg) {
+      width: 100%;
+    }
+    .profile-links {
+      gap: 0.25rem 0.8rem;
+    }
   }
   @media (min-width: 925px) {
     .identity {

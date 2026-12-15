@@ -17,10 +17,8 @@ kind: "个人项目"
 role: "站点开发与维护"
 github: "https://github.com/nnnnkoiCookie/nnnnkoiCookie.github.io"
 order: 0
-includeInCV: true
+includeInCV: false
 relatedNote: "building-my-personal-site"
-highlights:
-  - "用 Git 在 macOS 与 Windows 间同步源码。构建时转换 Obsidian 双链，校验公开内容和站内链接。"
 ---
 
 ## 从笔记到网页

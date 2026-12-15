@@ -1,5 +1,11 @@
 ---
-import { education, skills, awards, updates } from "@/data/profile";
+import {
+  education,
+  internships,
+  skills,
+  awards,
+  updates,
+} from "@/data/profile";
 import { getProjects } from "@/utils/getProjects";
 import { getCollection } from "astro:content";
 import { getSortedPosts } from "@/utils/getSortedPosts";
@@ -49,6 +55,21 @@ const notes = printable
   )
 }
 {
+  internships.length > 0 && (
+    <ResumeSection id="internships" title="实习经历" {printable}>
+      {internships.map(item => (
+        <div class="entry">
+          <div class="entry-heading">
+            <h3>{item.organization}</h3>
+            <span class="entry-time">{item.period}</span>
+          </div>
+          <p>{item.description}</p>
+        </div>
+      ))}
+    </ResumeSection>
+  )
+}
+{
   projects.length > 0 && (
     <ResumeSection id="selected-work" title="项目经历" {printable}>
       {projects.map(project => (
@@ -82,8 +103,8 @@ const notes = printable
         <thead>
           <tr>
             <th>类别</th>
-            <th>奖项</th>
-            <th>级别 / 时间</th>
+            <th>项目</th>
+            <th>结果</th>
           </tr>
         </thead>
         <tbody>
@@ -91,7 +112,7 @@ const notes = printable
             <tr>
               <td>{item.category}</td>
               <td>{item.name}</td>
-              <td>{item.period}</td>
+              <td>{item.result}</td>
             </tr>
           ))}
         </tbody>

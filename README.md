@@ -1,6 +1,6 @@
 # 胡晓伟的个人主页
 
-基于 [Astro](https://astro.build/) 与 [AstroPaper](https://github.com/satnaing/astro-paper) 的个人主页，展示大场景 3DGS 重建、RGB-D 实时稠密重建与 GAMES202 学习，面向游戏图形与实时渲染方向。站点地址：<https://nnnnkoicookie.github.io/>。
+基于 [Astro](https://astro.build/) 与 [AstroPaper](https://github.com/satnaing/astro-paper) 的个人主页，展示大场景 3DGS 重建、RGB-D 实时稠密重建与 GAMES202 学习，面向游戏引擎开发、实时渲染和图形算法岗位。站点地址：<https://nnnnkoicookie.github.io/>。
 
 ## 技术栈
 
@@ -70,5 +70,7 @@ git push origin main
 首次补充内容可按 [内容维护](docs/CONTENT.md) 操作。不要把未公开的课题数据或私人笔记放入这个公开仓库：`publish: false` 只控制网页，不控制 GitHub 源文件可见性。
 
 ## 主题来源
+
+站点图标使用 Wikimedia [OOjs UI academic-progressive](https://commons.wikimedia.org/wiki/File:OOjs_UI_icon_academic-progressive.svg)（CC0）。构建时根据 `public/favicon.svg` 生成浏览器及桌面快捷方式图标。
 
 本项目以 AstroPaper 为基础进行个性化改造。AstroPaper 及其原始代码采用 MIT License，原始许可文本保留在 [LICENSE](LICENSE) 中。

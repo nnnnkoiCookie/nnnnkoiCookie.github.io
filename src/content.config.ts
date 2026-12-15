@@ -43,6 +43,7 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    summary: z.string().optional(),
     pubDatetime: contentDate,
     modDatetime: contentDate.optional().nullable(),
     featured: z.boolean().default(false),
@@ -59,7 +60,11 @@ const projects = defineCollection({
     period: z.string().optional(),
     relatedNote: z.string().optional(),
     includeInCV: z.boolean().default(false),
-    highlights: z.array(z.string()).default([]),
+    highlights: z
+      .array(
+        z.union([z.string(), z.object({ label: z.string(), text: z.string() })])
+      )
+      .default([]),
     cover: z.string().startsWith("/").optional(),
     coverAlt: z.string().optional(),
     github: z.url().optional(),

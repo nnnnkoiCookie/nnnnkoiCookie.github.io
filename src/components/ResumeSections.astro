@@ -31,7 +31,7 @@ const notes = printable
 
 {
   education.length > 0 && (
-    <ResumeSection id="education" title="教育背景" {printable}>
+    <ResumeSection id="education" title="教育背景">
       {education.map(item => (
         <div class="entry">
           <div class="entry-heading">
@@ -56,7 +56,7 @@ const notes = printable
 }
 {
   internships.length > 0 && (
-    <ResumeSection id="internships" title="实习经历" {printable}>
+    <ResumeSection id="internships" title="科研与实习经历">
       {internships.map(item => (
         <div class="entry">
           <div class="entry-heading">
@@ -71,7 +71,12 @@ const notes = printable
 }
 {
   projects.length > 0 && (
-    <ResumeSection id="selected-work" title="项目经历" {printable}>
+    <ResumeSection id="selected-work" title="项目经历">
+      {printable && (
+        <p class="resume-callout">
+          更多技术细节与相关笔记见<a href="/projects/">项目经历</a>。
+        </p>
+      )}
       {projects.map(project => (
         <ProjectCard {project} variant={printable ? "cv" : "summary"} />
       ))}
@@ -85,7 +90,7 @@ const notes = printable
 }
 {
   skills.length > 0 && (
-    <ResumeSection id="skills" title="专业技能" {printable}>
+    <ResumeSection id="skills" title="专业技能">
       <ul class="resume-points">
         {skills.map(item => (
           <li>
@@ -98,13 +103,13 @@ const notes = printable
 }
 {
   awards.length > 0 && (
-    <ResumeSection id="awards" title="竞赛与荣誉" {printable}>
+    <ResumeSection id="awards" title="竞赛与荣誉">
       <table class="awards">
         <thead>
           <tr>
             <th>类别</th>
-            <th>项目</th>
-            <th>结果</th>
+            <th>奖项与成果</th>
+            <th>级别 / 状态</th>
           </tr>
         </thead>
         <tbody>
@@ -122,7 +127,7 @@ const notes = printable
 }
 {
   notes.length > 0 && (
-    <ResumeSection id="notes" title="学习笔记">
+    <ResumeSection id="notes" title="精选学习笔记">
       <ul class="resume-notes">
         {notes.map(note => (
           <li>

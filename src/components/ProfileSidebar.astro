@@ -21,8 +21,8 @@ const school = education[0]?.school;
   }
   <div class="identity-info">
     <p class="person-name">{profile.name}</p>
-    <p>{profile.headline}</p>
-    <p>{profile.target}</p>
+    <p class="headline">{profile.headline}</p>
+    <p class="sidebar-target">{profile.target}</p>
     <ul class="profile-links">
       {
         school && (
@@ -69,7 +69,7 @@ const school = education[0]?.school;
     gap: 1.1rem;
     align-items: center;
     color: var(--muted-foreground);
-    font-size: 0.93rem;
+    font-size: 0.91rem;
     line-height: 1.7;
     overflow-wrap: anywhere;
   }
@@ -85,7 +85,7 @@ const school = education[0]?.school;
     flex: none;
   }
   .person-name {
-    font-size: 1.25rem;
+    font-size: 1.28rem;
     font-weight: 700;
     line-height: 1.35;
     color: var(--section-heading);
@@ -112,8 +112,8 @@ const school = education[0]?.school;
     text-underline-offset: 3px;
   }
   .profile-links :global(svg) {
-    width: 1.1rem;
-    height: 1.1rem;
+    width: 1.05rem;
+    height: 1.05rem;
     flex: none;
     fill: none;
     stroke: currentColor;
@@ -122,6 +122,9 @@ const school = education[0]?.school;
     stroke-linejoin: round;
   }
   @media (max-width: 924px) {
+    .sidebar-target {
+      display: none;
+    }
     .profile-links li:has(> svg) {
       width: 100%;
     }
@@ -132,17 +135,25 @@ const school = education[0]?.school;
   @media (min-width: 925px) {
     .identity {
       display: block;
+      font-size: 0.92rem;
+      width: min(100%, 220px);
       align-self: start;
       position: sticky;
       top: 6.25rem;
     }
     .portrait {
-      width: min(100%, 172px);
+      width: min(100%, 175px);
       padding: 5px;
     }
     .person-name {
-      margin: 1.1rem 0 0.45rem;
-      font-size: 1.4rem;
+      width: min(100%, 175px);
+      margin: 1rem 0 0.5rem;
+      font-size: 1.45rem;
+      text-align: center;
+    }
+    .headline,
+    .sidebar-target {
+      text-wrap: balance;
     }
     .profile-links {
       flex-direction: column;

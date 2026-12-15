@@ -13,13 +13,13 @@
 :root,
 [data-theme="light"] {
   --background: #fff;
-  --foreground: #3d474e;
-  --section-heading: #28343c;
-  --accent: #16768a;
+  --foreground: #494e52;
+  --section-heading: #3f3f3f;
+  --accent: #19788e;
   --accent-foreground: #fff;
-  --muted: #f2f5f6;
-  --muted-foreground: #586973;
-  --border: #dfe6e9;
+  --muted: #f7f8f8;
+  --muted-foreground: #5c6368;
+  --border: #e5e5e5;
 }
 [data-theme="dark"] {
   --background: #182026;

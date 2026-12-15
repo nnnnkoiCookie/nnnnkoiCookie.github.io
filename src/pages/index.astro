@@ -5,38 +5,41 @@ import { profile } from "@/data/profile";
 ---
 
 <ProfileLayout
-  title={`${profile.name} ${profile.englishName} | ${profile.target}`}
+  title={`${profile.englishName} - ${profile.name}`}
   description={profile.intro}
 >
   <section class="intro" aria-labelledby="intro-title">
     <h1 id="intro-title">{profile.englishName}</h1>
     <p>
-      你好，我是<strong>{profile.name}</strong
-      >，浙江理工大学计算机科学与技术专业硕士研究生，目前在浙江大学 CAD&CG
-      国家重点实验室实习。
+      我是<strong>{profile.name}</strong
+      >，浙江理工大学计算机科学与技术专业硕士研究生，目前在浙江大学计算机辅助设计与图形系统全国重点实验室（CAD&CG）实习。
     </p>
     <p>
-      我研究<a href="/projects/large-scene-3dgs/">大场景 3DGS 重建</a
-      >，希望把无人机航拍的全景和地面视角的细节放进同一个三维场景。此前我用 C++
-      和 CUDA 开发了<a href="/projects/rgbd-dense-reconstruction/"
-        >RGB-D 实时稠密重建系统</a
-      >，让室内网格随相机移动实时更新。
+      我的研究方向是<a href="/projects/large-scene-3dgs/"
+        >大场景三维高斯泼溅（3DGS）重建</a
+      >。在校园这样的室外场景中，我关注如何划分训练区域、为每个区域选择合适的视角，在有限显存下保留建筑细节。
     </p>
     <p>
-      我正在学习 <a href="/notes/games202-learning-roadmap/"
+      此前，我用 C++ 和 CUDA 开发了 <a
+        href="/projects/rgbd-dense-reconstruction/">RGB-D 实时稠密重建系统</a
+      >，让三维网格随相机移动实时更新，完成了约 1,000 m²
+      的室内重建。目前正在学习 <a href="/notes/games202-learning-roadmap/"
         >GAMES202《高质量实时渲染》</a
-      >，希望从事<strong>{profile.target}</strong>相关的工作。{
+      >。
+    </p>
+    <p>
+      我希望从事<strong>{profile.target}</strong>相关的工作。{
         profile.availability
       }
     </p>
     <div class="resume-callout">
-      <a href="/cv/">查看完整简历 <span aria-hidden="true">→</span></a>
+      <a href="/cv/">查看完整简历</a>
       {profile.resumeUrl && <a href={profile.resumeUrl}>下载 PDF</a>}
     </div>
   </section>
   <ResumeSections />
   <p id="contact" class="contact-line">
-    欢迎交流三维重建和实时渲染。{
+    欢迎交流三维重建与实时渲染。{
       profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>
     }
   </p>

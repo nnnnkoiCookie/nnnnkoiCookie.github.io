@@ -13,6 +13,10 @@ role: "我在项目中的角色"
 order: 0
 includeInCV: false
 highlights: []
+# 可改用带小标题的要点
+# highlights:
+#   - label: "关键实现"
+#     text: "具体说明你做了什么、效果如何。"
 # period: "2026.03 – 至今"
 # relatedNote: "my-note"
 # demo: "https://example.com/demo"

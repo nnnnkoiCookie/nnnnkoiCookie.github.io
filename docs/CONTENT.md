@@ -42,18 +42,18 @@ src/content/notes/astro/content-collections.md
 
 ## 在线简历
 
-首页参考 [刘欣然的在线简历](https://linsensn.github.io/) 的内容组织。桌面版左侧展示个人资料，右侧的教育、项目和笔记栏目可折叠。手机上资料栏移到正文上方。头像位于 `public/images/hu-xiaowei.jpg`，由 `profile.avatar` 指定。
+首页参考 [刘欣然的在线简历](https://linsensn.github.io/) 的内容组织。桌面版左侧展示个人资料，右侧栏目可折叠。简历页的姓名、联系方式与求职方向居中排列，打印时会自动展开所有栏目。手机上资料栏移到正文上方。头像位于 `public/images/hu-xiaowei.jpg`，由 `profile.avatar` 指定。
 
 - `src/data/profile.ts` 中，`internships` 维护实习经历，`target` 用于求职意向，`availability` 可写到岗时间。按从近到远的顺序填写 `education`，每段可包含 `school`、`major`、`degree`、`period`、`details`。学校、地区、邮箱和 PDF 留空时不占位置。首页开场文字在 `src/pages/index.astro`，详细个人介绍在 `src/content/pages/about.md`。
 - `skills`、`awards` 数组控制专业技能与竞赛荣誉，填入真实条目后会同时出现在首页和简历。近况 `updates` 只在首页展示。
-- 在项目 Markdown 中指定 `includeInCV: true` 才会在在线简历中展示，`highlights` 为简历要点列表，`relatedNote` 是笔记 ID（例如 `3dgs-research-notes`）。`period` 可填写项目实际起止时间，留空时显示 `status`。文章发布日期与项目时间相互独立。
-- `/cv/` 是独立的在线简历页面，可以通过“打印 / 保存为 PDF”生成纸质版。若另有正式的求职 PDF，可配置 `profile.resumeUrl` 添加直达链接。
+- 项目的 `summary` 可单独填写首页和列表摘要，省略时沿用 `description`。在项目 Markdown 中指定 `includeInCV: true` 才会在在线简历中展示，`highlights` 为简历要点列表，可以填写普通文本，也可以用 `label` 和 `text` 分别填写粗体小标题和正文，`relatedNote` 是笔记 ID（例如 `3dgs-research-notes`）。`period` 可填写项目实际起止时间，留空时显示 `status`。文章发布日期与项目时间相互独立。
+- `/cv/` 是独立的在线简历页面，可以通过页尾的“打印网页版”生成纸质版。若另有正式的求职 PDF，可配置 `profile.resumeUrl` 添加直达链接。
 
 项目可添加 `cover: "/images/projects/example.webp"` 和 `coverAlt`；添加图片后自动显示为左图右文，未添加时保持文字条目。`github` 和 `demo` 字段分别显示代码和演示链接。
 
 ## 项目演示视频
 
-大场景和室内重建分别对应 `src/content/projects/large-scene-3dgs.md` 和 `src/content/projects/rgbd-dense-reconstruction.md`。将可公开的视频放到外部托管服务，在相应文件顶部的 YAML 中添加 `demo: "https://…"`，换成可以直接访问的完整观看链接。首页、简历和项目页会同时显示“查看演示”。没有链接时省略该字段。原始视频、答辩材料和私人简历请留在仓库外。
+大场景和室内重建分别对应 `src/content/projects/large-scene-3dgs.md` 和 `src/content/projects/rgbd-dense-reconstruction.md`。将可公开的视频放到外部托管服务，在相应文件顶部的 YAML 中添加 `demo: "https://…"`，换成可以直接访问的完整观看链接。首页、简历和项目页会同时显示“项目演示”。没有链接时省略该字段。原始视频、答辩材料和私人简历请留在仓库外。
 
 ## 图片与附件
 

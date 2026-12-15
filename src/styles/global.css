@@ -35,9 +35,9 @@
 }
 
 .site-frame {
-  width: min(100%, 1216px);
+  width: min(100%, 1280px);
   margin-inline: auto;
-  padding-inline: clamp(1.15rem, 4vw, 2.5rem);
+  padding-inline: clamp(1rem, 1.6vw, 1.3rem);
 }
 
 :target {

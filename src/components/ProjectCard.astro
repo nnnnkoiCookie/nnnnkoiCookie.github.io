@@ -8,6 +8,7 @@ const { project, variant = "summary" } = Astro.props;
 const {
   title,
   description,
+  summary,
   stack,
   status,
   kind,
@@ -23,19 +24,45 @@ const {
 const href = `/projects/${project.id}/`;
 const label = kind === "课程实践" ? "课程主题" : "技术栈";
 const Heading = variant === "detail" ? "h1" : "h3";
+const links = [
+  ...(variant === "detail" ? [] : [{ href, text: "项目详情" }]),
+  ...(relatedNote
+    ? [
+        {
+          href: `/notes/${relatedNote}/`,
+          text: kind === "研究课题" ? "研究笔记" : "相关笔记",
+        },
+      ]
+    : []),
+  ...(github ? [{ href: github, text: "GitHub 源码" }] : []),
+  ...(demo ? [{ href: demo, text: "项目演示" }] : []),
+];
 ---
 
-<article class:list={["entry", { "with-cover": cover && variant !== "cv" }]}>
+<article
+  class:list={[
+    "entry",
+    "project-entry",
+    { "with-cover": cover && variant !== "cv" },
+  ]}
+>
   {
     cover && variant !== "cv" && (
-      <img
-        src={cover}
-        alt={coverAlt || title}
-        width="480"
-        height="300"
-        loading="lazy"
-        class="entry-cover"
-      />
+      <a
+        href={variant === "detail" ? cover : href}
+        aria-label={
+          variant === "detail" ? `放大${title}效果图` : `查看${title}`
+        }
+      >
+        <img
+          src={cover}
+          alt={coverAlt || title}
+          width="480"
+          height="300"
+          loading="lazy"
+          class="entry-cover"
+        />
+      </a>
     )
   }
   <div>
@@ -50,45 +77,48 @@ const Heading = variant === "detail" ? "h1" : "h3";
             </a>
           )
         }
-        <span class="role">{role || kind}</span>
+        <span class="role"><span>{role || kind}</span></span>
       </Heading>
       <span class="entry-time">{period || status}</span>
     </div>
-    <p>{description}</p>
+    <p>
+      {variant === "cv" && <strong class="entry-label">项目背景</strong>}
+      {variant === "summary" && summary ? summary : description}
+    </p>
     {
       variant === "cv" && highlights.length > 0 && (
         <ul class="resume-points">
           {highlights.map(item => (
-            <li>{item}</li>
+            <li>
+              {typeof item === "string" ? (
+                item
+              ) : (
+                <>
+                  <strong class="entry-label">{item.label}</strong>
+                  {item.text}
+                </>
+              )}
+            </li>
           ))}
         </ul>
       )
     }
     {
-      stack.length > 0 && (
+      (stack.length > 0 || links.length > 0) && (
         <p class="entry-stack">
-          <strong>{label}</strong>
-          {stack.join("、")}
+          {stack.length > 0 && (
+            <span>
+              <strong class="entry-label">{label}</strong>
+              {stack.join("、")}
+            </span>
+          )}
+          {links.map(link => (
+            <a href={link.href} aria-label={`${title} · ${link.text}`}>
+              {link.text}
+            </a>
+          ))}
         </p>
       )
     }
-    <div class="entry-links">
-      {
-        variant !== "detail" && (
-          <a href={href} aria-label={`查看${title}的详情`}>
-            项目详情
-          </a>
-        )
-      }
-      {
-        relatedNote && (
-          <a href={`/notes/${relatedNote}/`}>
-            {kind === "研究课题" ? "研究笔记" : "相关笔记"}
-          </a>
-        )
-      }
-      {github && <a href={github}>GitHub 源码</a>}
-      {demo && <a href={demo}>查看演示</a>}
-    </div>
   </div>
 </article>

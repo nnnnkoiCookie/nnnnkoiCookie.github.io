@@ -61,21 +61,6 @@ interface FeaturesConfig {
   search?: "pagefind" | false;
 }
 
-interface SocialLink {
-  /**
-   * Must match an SVG filename in src/assets/icons/socials/.
-   * e.g. "github" → src/assets/icons/socials/github.svg
-   */
-  name: string;
-  url: string;
-  /**
-   * Accessible label for the icon link (aria-label, title attribute).
-   * Auto-generated if omitted: "{site.title} on GitHub", "Send an email to {site.title}", etc.
-   * Override when the default wording doesn't fit.
-   */
-  linkTitle?: string;
-}
-
 interface ShareLink {
   /**
    * Must match an SVG filename in src/assets/icons/socials/.
@@ -96,8 +81,6 @@ interface AstroPaperConfig {
   site: SiteConfig;
   posts?: PostsConfig;
   features?: FeaturesConfig;
-  /** Social profile links shown in header/footer */
-  socials?: SocialLink[];
   /** Share links shown on post detail pages */
   shareLinks?: ShareLink[];
 }
@@ -121,7 +104,6 @@ export interface ResolvedAstroPaperConfig {
   site: ResolvedSiteConfig;
   posts: Required<PostsConfig>;
   features: Required<FeaturesConfig>;
-  socials: SocialLink[];
   shareLinks: ShareLink[];
 }
 

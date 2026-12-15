@@ -19,13 +19,14 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
-# macOS-specific files
+# Desktop metadata
 .DS_Store
+Thumbs.db
+desktop.ini
 .astro-cache/
 
 # local Obsidian workspace settings
 .obsidian/
-src/content/notes/.obsidian/
 
 # jetbrains setting folder
 .idea/

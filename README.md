@@ -14,7 +14,7 @@
 ## 本地运行
 
 ```bash
-cd /Users/huxiaowei/Desktop/Blog
+cd Blog
 npm ci
 npm run dev
 ```
@@ -34,12 +34,12 @@ npm run preview
 
 - `src/pages/index.astro`：求职展示首页
 - `src/pages/cv.astro`：在线简历与打印版，共用个人资料和公开项目
-- `src/data/profile.ts`：姓名、方向、简介、公开邮箱与简历入口；空字段自动隐藏
+- `src/data/profile.ts`：姓名、方向、简介、GitHub、邮箱与简历入口
 - `src/content/pages/about.md`：个人介绍
 - `src/content/projects/`：项目内容
 - `src/content/notes/`：学习笔记
 - `templates/`：Obsidian 可用的 Frontmatter 模板
-- `astro-paper.config.ts`：站点名称、域名、GitHub 链接等全局配置
+- `astro-paper.config.ts`：域名、语言、搜索等全局配置
 
 详细说明见：[内容维护](docs/CONTENT.md)、[Obsidian 协作](docs/OBSIDIAN.md)和[部署指南](docs/DEPLOY.md)。
 
@@ -53,10 +53,12 @@ npm ci
 npm run dev
 ```
 
-完成修改后：
+提交前只暂存本次编辑的文件。以修改 3DGS 笔记为例。
 
 ```bash
-git add .
+git status --short
+git add -- src/content/notes/3dgs-research-notes.md
+git diff --cached
 git commit -m "描述本次修改"
 git push origin main
 ```

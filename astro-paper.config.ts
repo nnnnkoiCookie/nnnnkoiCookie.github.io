@@ -29,12 +29,5 @@ export default defineAstroPaperConfig({
     },
     search: "pagefind",
   },
-  socials: [
-    {
-      name: "github",
-      url: "https://github.com/nnnnkoiCookie",
-      linkTitle: "访问 Hu Xiaowei 的 GitHub",
-    },
-  ],
   shareLinks: [],
 });

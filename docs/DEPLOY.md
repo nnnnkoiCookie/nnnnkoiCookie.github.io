@@ -13,7 +13,7 @@
 
 ## 日常发布
 
-推送到 `main` 会自动部署：
+推送到 `main` 会自动部署。下例假设只修改了个人资料。
 
 ```bash
 git pull --rebase
@@ -21,9 +21,10 @@ npm ci
 npm test
 npm run build
 npm run verify:dist
-git add -A
+git status --short
+git add -- src/data/profile.ts
 git diff --cached
-git commit -m "update site"
+git commit -m "Update public profile"
 git push origin main
 ```
 
@@ -37,6 +38,7 @@ Actions 固定 Node.js 24 和 npm 11.17.0，先运行回归测试、公开内容
 
 ## 常见检查
 
+- 如果同时出现 `pages build and deployment` 和 `Deploy to GitHub Pages`，且前者在 `Build with Jekyll` 失败，请在仓库的 Pages 设置中将 Source 切换为 GitHub Actions。
 - 如果 Actions 构建失败，先在本地运行 `npm ci && npm run build`。
 - 如果页面返回 404，确认 Pages 的 Source 为 GitHub Actions。
 - 如果样式或链接路径错误，确认这是用户名主页仓库，并且 `astro.config.ts` 没有设置 `base`。

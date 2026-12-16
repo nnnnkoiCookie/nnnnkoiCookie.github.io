@@ -55,6 +55,8 @@ src/content/notes/astro/content-collections.md
 
 大场景和室内重建分别对应 `src/content/projects/large-scene-3dgs.md` 和 `src/content/projects/rgbd-dense-reconstruction.md`。在项目文件顶部的 `videos` 数组里按展示顺序维护片名、文件路径、时长与说明，示例见 `templates/project.md`。网页用的 MP4 放在 `public/videos/`，用小写英文、数字和连字符命名。首页和简历的“项目演示”会跳到项目页的播放器，点击片名才加载视频。若只有外部观看地址，可填写 `demo`。没有视频时省略这些字段。
 
+按 `videos` 中的 `group` 归组，同组视频按填写顺序显示。省略分组时直接显示视频。可用 `id` 设置视频锚点，用 `chapters` 添加时间跳转，每条包含 `time`（例如 `"00:14"`）和 `label`。参考 RGB-D 项目文件。`detailIntro` 和 `detailLink` 仅用于项目详情页，简历仍读取 `description` 和 `highlights`。
+
 已核实的训练耗时、峰值显存或扫描性能可以追加到各项目的 `highlights` 中，并在正文交代测试环境。GAMES202 有可展示的作业后，再补充对应项目的 `videos` 或 `github`，按需要开启 `includeInCV`。原始视频、答辩材料及私人简历留在仓库外。
 
 ## 图片与附件

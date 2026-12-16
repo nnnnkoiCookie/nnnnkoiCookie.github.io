@@ -9,6 +9,8 @@ const {
   title,
   description,
   summary,
+  detailIntro,
+  detailLink,
   stack,
   status,
   kind,
@@ -25,7 +27,16 @@ const {
 const href = `/projects/${project.id}/`;
 const label = kind === "课程实践" ? "课程主题" : "技术栈";
 const Heading = variant === "detail" ? "h1" : "h3";
+const intro =
+  variant === "detail"
+    ? detailIntro
+    : variant === "summary"
+      ? summary
+      : undefined;
 const links = [
+  ...(variant === "detail" && detailLink
+    ? [{ href: detailLink.href, text: detailLink.title }]
+    : []),
   ...(variant === "detail" ? [] : [{ href, text: "项目详情" }]),
   ...(videos.length && variant !== "detail"
     ? [{ href: href + "#demo", text: "项目演示" }]
@@ -87,7 +98,7 @@ const links = [
     </div>
     <p>
       {variant === "cv" && <strong class="entry-label">项目背景</strong>}
-      {variant === "summary" && summary ? summary : description}
+      {intro ?? description}
     </p>
     {
       variant === "cv" && highlights.length > 0 && (

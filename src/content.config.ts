@@ -44,6 +44,13 @@ const projects = defineCollection({
     title: z.string(),
     description: z.string(),
     summary: z.string().optional(),
+    detailIntro: z.string().optional(),
+    detailLink: z
+      .object({
+        title: z.string().min(1),
+        href: z.url({ protocol: /^https$/ }),
+      })
+      .optional(),
     pubDatetime: contentDate,
     modDatetime: contentDate.optional().nullable(),
     featured: z.boolean().default(false),
@@ -76,6 +83,19 @@ const projects = defineCollection({
           src: z.string().regex(/^\/videos\/[a-z0-9-]+\.mp4$/),
           duration: z.string().regex(/^\d+:[0-5]\d$/),
           caption: z.string().min(1),
+          id: z
+            .string()
+            .regex(/^[a-z][a-z0-9-]*$/)
+            .optional(),
+          group: z.string().min(1).optional(),
+          chapters: z
+            .array(
+              z.object({
+                time: z.string().regex(/^\d+:[0-5]\d$/),
+                label: z.string().min(1),
+              })
+            )
+            .optional(),
         })
       )
       .default([]),

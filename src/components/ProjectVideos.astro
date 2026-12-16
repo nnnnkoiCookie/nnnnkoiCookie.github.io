@@ -3,37 +3,67 @@ import type { CollectionEntry } from "astro:content";
 
 type Props = { videos: CollectionEntry<"projects">["data"]["videos"] };
 const { videos } = Astro.props;
+const groups = [...new Set(videos.map(video => video.group))];
+function toSeconds(time: string) {
+  const [minutes, seconds] = time.split(":").map(Number);
+  return minutes * 60 + seconds;
+}
 ---
 
 <section id="demo" aria-labelledby="demo-heading">
   <h2 id="demo-heading">项目演示</h2>
-  <project-videos>
-    {
-      videos.map(({ title, src, duration, caption }) => (
-        <figure>
-          <a class="watch" href={src} aria-label={`播放${title}，${duration}`}>
-            <span class="play" aria-hidden="true">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 18 18"
-                fill="currentColor"
-              >
-                <path d="M5 2.7v12.6L15 9z" />
-              </svg>
-            </span>
-            <span>{title}</span>
-            <span class="duration">{duration}</span>
-          </a>
-          <figcaption>{caption}</figcaption>
-        </figure>
-      ))
-    }
-  </project-videos>
+  {
+    groups.map(group => (
+      <>
+        {group && <h3 class="group-heading">{group}</h3>}
+        <project-videos>
+          {videos
+            .filter(video => video.group === group)
+            .map(({ id, title, src, duration, caption, chapters }) => (
+              <figure id={id}>
+                <a
+                  class="watch"
+                  href={src}
+                  aria-label={`播放${title}，${duration}`}
+                >
+                  <span class="play" aria-hidden="true">
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 18 18"
+                      fill="currentColor"
+                    >
+                      <path d="M5 2.7v12.6L15 9z" />
+                    </svg>
+                  </span>
+                  <span>{title}</span>
+                  <span class="duration">{duration}</span>
+                </a>
+                <figcaption>
+                  {caption}
+                  {chapters && chapters.length > 0 && (
+                    <span class="seeks">
+                      {chapters.map(({ time, label }) => (
+                        <a
+                          href={src + "#t=" + toSeconds(time)}
+                          data-time={toSeconds(time)}
+                        >
+                          {time}　{label}
+                        </a>
+                      ))}
+                    </span>
+                  )}
+                </figcaption>
+              </figure>
+            ))}
+        </project-videos>
+      </>
+    ))
+  }
 </section>
 
 <script>
-  // The MP4 links also work without JavaScript. Mount just one player on demand.
+  // The MP4 links also work without JavaScript. Each group shares one player.
   class ProjectVideos extends HTMLElement {
     connectedCallback() {
       if (this.querySelector("video")) return;
@@ -45,27 +75,49 @@ const { videos } = Astro.props;
       this.append(player);
       const fallback = document.createElement("a");
       fallback.textContent = "无法播放，直接打开 MP4";
-      const links = this.querySelectorAll("a");
-      for (const link of links) {
-        link.addEventListener("click", event => {
-          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
-            return;
-          event.preventDefault();
-          fallback.remove();
-          if (player.src !== link.href || player.error) {
-            player.src = link.href;
-            player.setAttribute("aria-label", link.innerText);
-            for (const item of links) item.removeAttribute("aria-current");
-            link.setAttribute("aria-current", "true");
-          }
-          player.hidden = false;
-          player.focus({ preventScroll: true });
-          player.scrollIntoView({ block: "nearest" });
-          player.play().catch(() => {
-            // Browsers can require a second tap on their own controls.
-          });
+      const links = this.querySelectorAll<HTMLAnchorElement>("a.watch");
+      player.addEventListener("play", () => {
+        for (const other of document.querySelectorAll<HTMLVideoElement>(
+          "project-videos video"
+        )) {
+          if (other !== player) other.pause();
+        }
+      });
+      this.addEventListener("click", event => {
+        if (
+          event.ctrlKey ||
+          event.metaKey ||
+          event.altKey ||
+          event.shiftKey ||
+          !(event.target instanceof Element)
+        )
+          return;
+
+        const trigger = event.target.closest<HTMLAnchorElement>(
+          "a.watch, a[data-time]"
+        );
+        const link = trigger
+          ?.closest("figure")
+          ?.querySelector<HTMLAnchorElement>("a.watch");
+        if (!trigger || !link) return;
+        event.preventDefault();
+        fallback.remove();
+        if (player.src !== link.href || player.error) {
+          player.src = link.href;
+          player.setAttribute("aria-label", link.innerText);
+          for (const item of links) item.removeAttribute("aria-current");
+          link.setAttribute("aria-current", "true");
+        }
+        // Before metadata loads, currentTime sets the initial playback position.
+        if (trigger.dataset.time !== undefined)
+          player.currentTime = Number(trigger.dataset.time);
+        player.hidden = false;
+        player.focus({ preventScroll: true });
+        player.scrollIntoView({ block: "nearest" });
+        player.play().catch(() => {
+          // Browsers can require a second tap on their own controls.
         });
-      }
+      });
       player.addEventListener("error", () => {
         player.hidden = true;
         const selected = this.querySelector("a[aria-current]");
@@ -89,6 +141,37 @@ const { videos } = Astro.props;
     padding-bottom: 0.34em;
     border-bottom: 1px solid var(--border);
     font-size: 1.23em;
+  }
+  .group-heading {
+    font-size: 1.03em;
+    margin: 1.4em 0 0.15em;
+    color: var(--section-heading);
+  }
+  .group-heading + project-videos figure:last-of-type {
+    border-bottom: 0;
+  }
+  .group-heading + project-videos {
+    border-bottom: 1px solid var(--border);
+  }
+  .seeks {
+    display: flex;
+    gap: 0.6em 1.2em;
+    flex-wrap: wrap;
+    margin: 0.6em 0 0.1em;
+  }
+  .seeks a {
+    font-size: 0.94em;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    color: var(--accent);
+  }
+  .seeks a:hover {
+    text-decoration-thickness: 2px;
+  }
+  #demo figure:target .play {
+    background: var(--accent);
+    color: var(--accent-foreground);
   }
   project-videos {
     display: block;
@@ -137,6 +220,7 @@ const { videos } = Astro.props;
     width: 100%;
     aspect-ratio: 16 / 9;
     max-height: 72vh;
+    scroll-margin-top: 5rem;
     object-fit: contain;
     background: #101418;
     margin-top: 1em;

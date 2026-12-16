@@ -1,7 +1,8 @@
 ---
-title: "RGB-D 实时三维扫描仪：ORB-SLAM2 与体素哈希"
+title: "基于 ORB-SLAM2 与体素哈希的 RGB-D 实时稠密重建系统"
 summary: "将 Azure Kinect、ORB-SLAM2 与 CUDA 稠密建图模块集成到 Windows 扫描程序中。扫描时实时预览表面，结束后导出彩色网格。已完成约 1,000 m² 的室内重建。"
 description: "开发 Windows 室内扫描系统，在 RTX 3070 Laptop GPU 上完成约 1,000 m² 的室内重建。"
+detailIntro: "在 Windows 上集成 Azure Kinect、ORB-SLAM2 和 CUDA 稠密建图模块，支持扫描时预览三维表面、扫描后导出彩色网格。在 RTX 3070 Laptop GPU 上完成约 1,000 m² 的室内重建。"
 pubDatetime: "2026-12-15T00:00:00+08:00"
 featured: true
 publish: true
@@ -13,15 +14,45 @@ period: "2025.09 – 2025.11"
 stack: ["C++", "CUDA", "OpenCV", "Eigen", "CMake"]
 order: 180
 includeInCV: true
+detailLink:
+  title: "Windows 编译笔记"
+  href: "https://blog.csdn.net/nnnnkoi/article/details/155109199"
 videos:
-  - title: "走廊漫游"
-    src: "/videos/rgbd-corridor.mp4"
-    duration: "00:13"
-    caption: "从整体网格进入走廊，沿门框、墙面和地面观察重建出的空间结构。"
-  - title: "实时扫描全过程"
+  - title: "现场跟拍 · 完整版"
+    id: "follow"
+    group: "扫描过程"
+    src: "/videos/rgbd-follow.mp4"
+    duration: "03:31"
+    caption: "跟随操作人员沿走廊移动，观察笔记本上的相机输入和实时重建画面。"
+  - title: "工作台实拍 · 实时扫描"
+    id: "workstation"
+    group: "扫描过程"
     src: "/videos/rgbd-scan.mp4"
     duration: "01:51"
-    caption: "左侧是相机采集的彩色图和深度图，右侧是表面、深度、法线和融合颜色。约 01:05 转向走廊，可对照输入与重建结果。"
+    caption: "左侧显示相机采集的彩色图和深度图，右侧同步显示表面、深度、法线和融合颜色。"
+  - title: "实验室走廊 · 整体重建"
+    id: "corridor"
+    group: "重建结果"
+    src: "/videos/rgbd-hall.mp4"
+    duration: "00:22"
+    caption: "从走廊内逐步拉远，查看两侧墙面、门洞与走廊的整体布局。"
+  - title: "走廊漫游 · 近景"
+    id: "walkthrough"
+    group: "重建结果"
+    src: "/videos/rgbd-corridor.mp4"
+    duration: "00:13"
+    caption: "视角靠近门口后退回，再沿走廊向前移动，查看墙面、门框和尽头的绿植。"
+  - title: "实验室小房间 · 室内重建"
+    id: "room"
+    group: "重建结果"
+    src: "/videos/rgbd-room.mp4"
+    duration: "00:40"
+    caption: "旋转模型查看房间布局，再进入室内观察柜体、墙面展板和条形吊顶。"
+    chapters:
+      - time: "00:14"
+        label: "柜体与显示器"
+      - time: "00:36"
+        label: "室内视角"
 highlights:
   - label: "工程集成"
     text: "用 CMake 和 MSVC 构建 ORB-SLAM2 及其依赖，统一运行库配置，接入 CUDA 建图模块。"
@@ -32,29 +63,5 @@ highlights:
   - label: "渲染与导出"
     text: "用光线投射查找 TSDF 零交点，实时预览表面与法线。扫描结束后用 Marching Cubes 导出彩色 PLY 网格。"
   # 后续可在此补充相同输入、硬件与分辨率下的端到端耗时及峰值显存。
+# 后续在下方正文补充系统架构、位姿跟踪、稠密建图、渲染与导出、实验结果。
 ---
-
-## 同一扇门的多次观测，怎样落在一起
-
-从房间走向走廊的过程中，相机会从不同角度反复看到同一个门框。要把这些观测融合成一处表面，先要确定每个深度值对应哪个彩色像素，再确定这一帧相机在房间里的位置。
-
-我用 Azure Kinect 采集配对的彩色图和深度图，依据标定参数将深度重投影到彩色视角，再裁剪两幅图的共同区域。跟踪和建图分别读取原始深度，按同一尺度从毫米换算到米。
-
-ORB-SLAM2 输出的是从世界坐标到相机坐标的变换。建图模块需要相机在世界坐标系中的位姿，因此我先将矩阵求逆，再通过 Eigen 转换到 CUDA 接口使用的矩阵格式。
-
-当跟踪返回空矩阵时，系统暂停写入地图。连续 10 帧收到非空位姿后，下一帧才尝试恢复融合。这段等待能避开跟踪刚恢复的过渡帧，位姿是否准确还要结合重建结果判断。
-
-## 只为观测到的表面分配体素块
-
-一段走廊里，墙面和地面之间的大部分空间都是空的。系统用体素哈希把三维块坐标映射到 GPU 上的体素池，只在观测表面附近分配块。每块包含 **8 × 8 × 8** 个体素。
-
-融合时，CUDA 内核将可见块内的体素投影到当前深度图，比较观测深度与体素深度，并按权重更新截断有符号距离场（TSDF）和颜色。多次扫过同一面墙时，新观测会继续更新已有体素。
-
-## 扫描中看表面，结束后取网格
-
-- **在线预览**　通过光线投射（Ray Casting）沿每个像素的视线采样 TSDF，寻找第一个有效的零交点。用交点位置生成深度图，用距离场梯度估计法线，再结合光照显示表面起伏。
-- **网格导出**　退出扫描程序时，用 Marching Cubes 遍历已分配的体素块，在等值面上生成三角形，写入彩色 PLY 文件。走廊漫游展示了导出后可以从其他视角观察的几何结构。
-
-## Windows 构建记录
-
-我用 Visual Studio 2022 和 CMake 分别构建 DBoW2、g2o、Pangolin 等依赖，核对 x64 目标架构、Release 配置和 MSVC 运行库选项。早期独立构建 ORB-SLAM2 的过程记录在[《Windows环境下编译ORB-SLAM2》](https://blog.csdn.net/nnnnkoi/article/details/155109199)。

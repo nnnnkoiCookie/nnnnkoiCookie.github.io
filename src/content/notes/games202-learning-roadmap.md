@@ -2,9 +2,9 @@
 title: "GAMES202：相机移动时，怎样判断阴影是否稳定？"
 description: "从一段移动镜头出发，整理实时阴影、屏幕空间光照和历史帧复用的学习问题。"
 pubDatetime: "2026-12-15T00:00:00+08:00"
-featured: true
-publish: true
-draft: false
+featured: false
+publish: false
+draft: true
 tags: ["GAMES202", "实时渲染", "学习路线"]
 ---
 

@@ -30,8 +30,8 @@ draft: false
 
 ```md
 [课题介绍](../projects/large-scene-3dgs.md)
-[[games202-learning-roadmap|GAMES202 学习路线]]
-[[games202-learning-roadmap#学习主题|课程主题]]
+[[orb-slam2-windows-build|Windows 编译笔记]]
+[[orb-slam2-windows-build#前言|前言]]
 ```
 
 文件路径按正文所在文件的目录解析。Wiki 链接还可按当前集合根目录、公开 Vault 根目录或唯一文件名/标题查找。重名时必须写清目录。文件名决定 URL，不使用 frontmatter `slug`；发布后尽量保持文件名稳定。

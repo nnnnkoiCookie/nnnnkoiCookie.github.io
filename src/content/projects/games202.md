@@ -1,24 +1,37 @@
 ---
 title: "GAMES202：高质量实时渲染"
-description: "学习如何在每帧有限的时间内改善画质，重点关注阴影边缘、间接光照和运动中的噪点。"
+description: "在课程的 WebGL 框架中使用 JavaScript 和 GLSL 实现实时阴影，对照硬阴影、PCF 和 PCSS 的渲染效果。"
 pubDatetime: "2026-12-15T00:00:00+08:00"
 featured: false
 publish: true
 draft: false
 kind: "课程实践"
 status: "学习中"
-stack: ["实时阴影", "全局光照", "基于物理的着色", "降噪"]
+stack: ["光栅化", "着色", "实时阴影"]
 role: "课程学习"
 order: 100
 includeInCV: false
+relatedNote: "games202-hw1-shadows"
+relatedNoteLabel: "作业 1 学习笔记"
 ---
 
-## 从重建到实时渲染
+## Homework 1 · 实时阴影
 
-做[大场景 3DGS 重建](./large-scene-3dgs.md)时，我关心场景从不同视角看起来是否自然。转向游戏图形时，我还想弄清楚，在相机、物体和光源都可能移动的情况下，如何让每一帧都保持稳定的画质。
+从角色脚边看到影子末端，可以观察阴影边缘怎样从清晰过渡到模糊。点击下图可查看对应算法的实现思路。
 
-## 学习中的问题
+<div class="render-comparison">
 
-- **实时阴影**。增加阴影过滤的采样数，能改善哪些边缘问题？每帧又会增加多少开销？
-- **全局光照**。屏幕空间方法只能利用当前画面中的信息，当物体移出画面后，间接光照会怎样变化？
-- **时间域降噪**。物体运动或遮挡关系变化时，怎样判断上一帧的结果能否继续使用？
+- [![地面上的硬阴影](../notes/assets/games202-hw1/shadow-map-01.png) **Shadow Mapping**](../notes/games202-hw1-shadows.md#shadow-mapping-硬阴影)
+- [![固定范围过滤的阴影](../notes/assets/games202-hw1/pcf-01.png) **PCF**](../notes/games202-hw1-shadows.md#pcf-阴影过滤)
+- [![接触处清晰、远端柔和的阴影](../notes/assets/games202-hw1/pcss-01.png) **PCSS**](../notes/games202-hw1-shadows.md#pcss-软阴影)
+
+</div>
+
+[查看渲染效果与实现过程](../notes/games202-hw1-shadows.md#渲染效果)
+
+## 学习进度
+
+| 专题     | 内容                                                    | 进度          |
+| -------- | ------------------------------------------------------- | ------------- |
+| 渲染基础 | MVP 变换、光栅化、深度测试、纹理映射与 Blinn–Phong 着色 | 已回顾        |
+| 实时阴影 | Shadow Mapping、PCF、PCSS                               | 作业 1 已完成 |

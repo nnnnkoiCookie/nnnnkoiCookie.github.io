@@ -136,3 +136,60 @@
     }
   }
 }
+
+/* Keep renders at their original aspect ratios, including portrait views. */
+.app-prose .render-comparison ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.15rem;
+  list-style: none;
+  padding: 0;
+  margin-block: 1.3em;
+}
+.app-prose .render-comparison li {
+  padding: 0;
+  margin: 0;
+  font-size: 0.91rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+}
+.app-prose .render-comparison img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  background: #000;
+  margin: 0 0 0.55rem;
+  border: none;
+}
+.app-prose .render-comparison strong {
+  display: block;
+  color: var(--accent);
+  font-size: 1rem;
+}
+.app-prose .render-comparison a {
+  display: block;
+}
+.app-prose figure.render-example {
+  margin: 2rem auto;
+}
+.app-prose .render-example img {
+  max-height: 28rem;
+  width: auto;
+  margin: 0 auto;
+}
+.app-prose .render-example figcaption {
+  text-align: center;
+  margin-top: 0.7rem;
+  font-size: 0.9rem;
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+@media (max-width: 40rem) {
+  .app-prose .render-comparison ul {
+    grid-template-columns: 1fr;
+  }
+  .app-prose .render-comparison img {
+    aspect-ratio: auto;
+    height: auto;
+  }
+}

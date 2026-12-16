@@ -1,6 +1,6 @@
 ---
-title: "CUDA 学习笔记｜从线程索引到 Warp 分化"
-description: "从一维、二维和三维索引开始，结合 RGB-D 体素融合与 3DGS 掩膜打包，整理 Warp 调度、SM 占用率、延迟隐藏和分支分化。"
+title: "CUDA 学习笔记"
+description: "记录 CUDA 线程索引的计算，线程束的划分、调度及分化。附 RGB-D 深度融合和 3DGS 掩膜生成中的例子。"
 pubDatetime: "2026-12-17T00:00:00+08:00"
 featured: false
 publish: true
@@ -9,24 +9,31 @@ hideEditPost: true
 tags: ["CUDA", "GPU", "并行计算", "三维重建"]
 ---
 
-同一张深度图，在代码里我用 `(x, y)` 找像素，读写内存时却只用一个下标。处理三维体素时又多了一个 z 坐标。写 CUDA 核函数时，我习惯把这两件事分开算。**线程负责哪个位置？这个位置的数据存在哪儿？**
+## 1、线程的编号
 
-## Grid、Block 和 Thread
+内存是按一维线性编址的。为方便写程序，处理图像时一般采用二维索引，处理三维数据时可以采用三维索引。
 
-启动一次核函数（Kernel），就会创建一个网格（Grid）。网格由线程块（Block）组成，每个块又包含一组线程（Thread）。我把 CUDA 提供的四个量分成两组来记。
+a. 在线程块（Block）中，每个线程有唯一的编号 **`threadIdx`**（可以是三维的编号）。<br>
+b. 在网格（Grid）中，每个线程块也有唯一的编号 **`blockIdx`**。<br>
+c. 根据上述两个编号即可确定一个线程在网格中的位置。
 
-| 层级     | 当前位置    | 这一层的尺寸                 |
-| -------- | ----------- | ---------------------------- |
-| 线程块内 | `threadIdx` | `blockDim`，每个方向的线程数 |
-| 网格内   | `blockIdx`  | `gridDim`，每个方向的块数    |
+`blockDim` 即一个线程块中各个方向上的线程数，`gridDim` 即网格中各个方向上的线程块数。
 
-不同块里都有 `threadIdx.x = 0` 的线程。要在整个网格中定位一个线程，需要同时知道它所在的块和它在块内的坐标。
+单个 Block 的最大线程数为 **1024**。`blockDim.x`、`blockDim.y`、`blockDim.z` 的最大值分别为 1024、1024、64（见 [CUDA 规格表](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html)）。
 
-**线程块可以有多大？** [CUDA 规格表](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/compute-capabilities.html)中，x、y、z 各维上限分别为 1024、1024、64，每块线程总数上限为 1024。例如 8³ 是 512 个线程，而 16³ 有 4096 个，虽然单看各维都没超限，整个块却放不下。具体设备可以查 [`cudaDeviceProp`](https://docs.nvidia.com/cuda/cuda-runtime-api/structcudaDeviceProp.html) 的 `maxThreadsDim` 和 `maxThreadsPerBlock`。
+注意这里还要判断三个方向上线程数的乘积。比如设置 `dim3 block(16, 16, 16)`，虽然各个方向均没有超出限制，但是 16 × 16 × 16 = 4096，超过了单个 Block 的最大线程数。
 
-### 一个线程块里有多少个 Warp
+具体可查看 [`cudaDeviceProp`](https://docs.nvidia.com/cuda/cuda-runtime-api/structcudaDeviceProp.html) 中的 `maxThreadsDim` 和 `maxThreadsPerBlock`。
 
-当线程块分配到流式多处理器（SM）上，块内的线程按线性编号分成线程束（Warp）。每个 Warp 有 32 个位置，称为 lane。Warp 0 对应线程 0 到 31，Warp 1 对应线程 32 到 63，以此类推。
+## 2、线程束（warp）
+
+线程块分配到 SM（Streaming Multiprocessor，流式多处理器）上执行。同一个线程块中，按线性编号每 32 个相邻的线程组成一个线程束（warp）。线程在线程束内的编号为 lane ID，取值为 0～31。
+
+**warp 0**　thread 0，thread 1，……，thread 31<br>
+**warp 1**　thread 32，thread 33，……，thread 63<br>
+……
+
+每个线程块包含的线程束个数按下式计算（`ceil` 即向上取整）。
 
 <figure class="render-example">
 
@@ -34,11 +41,9 @@ tags: ["CUDA", "GPU", "并行计算", "三维重建"]
 
 </figure>
 
-公式里的 `ceil` 表示向上取整。一个块有 64 个线程时，刚好分成 2 个 Warp。如果只多一个线程，65 个线程就需要 3 个 Warp，最后一个 Warp 只用到 1 个位置。**不同线程块之间不会拼成一个 Warp。**
+比如一个线程块中有 65 个线程，则需要 3 个线程束，最后一个线程束中只有 1 个有效线程。
 
-## 一维索引
-
-图里有 4 个线程块，每块 8 个线程。看上面一排数字，每到一种新的颜色，`threadIdx.x` 就从 0 重新开始。下面的 `blockIdx.x` 才是块的编号。
+## 3、一维 idx 索引
 
 <figure class="render-example">
 
@@ -47,16 +52,25 @@ tags: ["CUDA", "GPU", "并行计算", "三维重建"]
 </figure>
 
 ```cpp
-int i = blockIdx.x * blockDim.x + threadIdx.x;
+int idx = blockIdx.x * blockDim.x + threadIdx.x;
 ```
 
-例如，紫色块的编号是 2，前面已有 2 × 8 个线程。块内编号为 3 的线程，在整个网格里的编号就是 `2 × 8 + 3 = 19`。
+全局索引 = 所在 block 的编号 × block 的大小 + block 内线程的编号。
 
-这张图里一共有 32 个线程。结合上面的公式，每块 8 个线程各占 1 个 Warp，4 个块合计需要 4 个 Warp。
+如上图，共有 4 个线程块，每个线程块有 8 个线程。以紫色的线程块为例，`blockIdx.x = 2`，当 `threadIdx.x = 3` 时，`idx = 2 × 8 + 3 = 19`。
 
-## 二维索引和深度图的行宽
+注意这里一共只有 32 个线程。由于**不同线程块中的线程不能划分到同一个线程束中**，故图中共有 4 个线程束。
 
-处理图像时，x 表示列，y 表示行。`(threadIdx.x, threadIdx.y)` 指向块内的位置，图里的红点 `(ix, iy)` 则从整张图的左上角开始计数。沿着两条虚线，能分别读出它所在的列和行。
+## 4、二维 idx 索引
+
+`(ix, iy)` 即整个网格中某一个线程的**全局索引**。
+
+`(threadIdx.x, threadIdx.y)` 为**局部索引**，只能索引当前线程块中的线程。不同线程块中有相同的局部索引值。访问块内的共享内存时可以直接用局部索引。
+
+```cpp
+int ix = blockIdx.x * blockDim.x + threadIdx.x;  // col，列方向（x）
+int iy = blockIdx.y * blockDim.y + threadIdx.y;  // row，行方向（y）
+```
 
 <figure class="render-example">
 
@@ -64,31 +78,171 @@ int i = blockIdx.x * blockDim.x + threadIdx.x;
 
 </figure>
 
-```cpp
-int ix = blockIdx.x * blockDim.x + threadIdx.x;
-int iy = blockIdx.y * blockDim.y + threadIdx.y;
-if (ix >= nx || iy >= ny) return;
+如上图，图像的宽、高分别为 `nx`、`ny`。假设图像按行连续存放，红点上面有 `iy` 行，左侧有 `ix` 个像素点，故对应的一维下标为 `iy * nx + ix`。
 
+计算下标前先判断边界条件。
+
+```cpp
+if (ix >= nx || iy >= ny) return;
 size_t idx = size_t(iy) * nx + ix;
 ```
 
-我最容易写错的是最后一行。`nx` 是图像每行的像素数，而 `gridDim.x * blockDim.x` 是一行能覆盖的线程数。尺寸刚好整除时，这两个数碰巧相等。
+注意这里的 `nx` 为**图像的宽度**，`gridDim.x * blockDim.x` 为 x 方向上分配的线程数。线程块个数向上取整后，分配的线程数可能大于图像的宽度。
 
-### 如果一行只有 13 个像素
+比如图像大小为 13 × 6，线程块大小为 8 × 8，x 方向需要 2 个线程块，即一行有 16 个线程。以像素点 `(10, 4)` 为例。
 
-[RGB-D 实时稠密重建系统](../projects/rgbd-dense-reconstruction.md)的光线投射核函数用 8 × 8 的线程块处理图像。拿一张 13 × 6 的小图举例，横向需要 2 个线程块，纵向需要 1 个。每行启动 16 个线程，其中 3 个落在图像右边界之外。
+- 所在线程块的编号为 `(1, 0)`，块内的线程编号为 `(2, 4)`。
+- 线程在块内的线性编号为 `4 × 8 + 2 = 34`。
+- 该像素点在数组中的下标为 `4 × 13 + 10 = 62`。
 
-以像素 **(10, 4)** 为例，右边块的起点是 (8, 0)，块内线程坐标是 (2, 4)。我把这个线程用到的三个量并排写下来。
+若将行宽取为 16，则下标为 `4 × 16 + 10 = 74`。数组共有 78 个元素，**虽然没有越界，但是读取的是 (9, 5) 对应的像素值。**
 
-| 想知道什么               | 算法                     | 结果    |
-| ------------------------ | ------------------------ | ------- |
-| 它在块内排第几           | `4 × 8 + 2`              | 34      |
-| 它在图像哪一列、哪一行   | `(1 × 8 + 2, 0 × 8 + 4)` | (10, 4) |
-| 应该访问深度数组的哪一项 | `4 × 13 + 10`            | 62      |
+若采用 [`cudaMallocPitch`](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__MEMORY.html) 分配显存，则相邻两行的起始地址相差 `pitch` 个**字节**，计算行首地址时需要考虑每行的填充。
 
-若把线程覆盖宽度 16 当成图像行宽，就会读到 `4 × 16 + 10 = 74`。这个下标仍落在 78 个元素以内，却对应另一行的像素 **(9, 5)**。只检查数组有没有越界，发现不了这类错位。
+## 5、三维 idx 索引
 
-下面用一个简化的核函数单独演示索引。输入是按行紧密存放、以毫米为单位的深度值，输出以米为单位。示例省略了内存分配与数据传输。
+<figure class="render-example">
+
+![左侧在 Grid 中用 blockIdx 定位一个 Block，右侧放大该 Block，用 threadIdx 定位其中的线程](./assets/cuda-thread-indexing/04-index-3d.png)
+
+</figure>
+
+左图中紫色部分为一个线程块，右图为该线程块放大后的示意图，橙色部分为其中的一个线程。
+
+同二维索引，假设三维数组按 `[z][y][x]` 的顺序连续存放，每行有 `nx` 个元素，每层有 `ny` 行，则一层共有 `nx × ny` 个元素。
+
+```cpp
+int x = blockIdx.x * blockDim.x + threadIdx.x;
+int y = blockIdx.y * blockDim.y + threadIdx.y;
+int z = blockIdx.z * blockDim.z + threadIdx.z;
+if (x >= nx || y >= ny || z >= nz) return;
+
+size_t index = (size_t(z) * ny + y) * nx + x;
+```
+
+若只计算当前线程块内的线性编号 `tid`，则每行有 `blockDim.x` 个线程，每层有 `blockDim.y` 行。
+
+```cpp
+unsigned tid = (threadIdx.z * blockDim.y + threadIdx.y)
+             * blockDim.x + threadIdx.x;
+```
+
+多维线程块也是按照上述 `tid` 划分线程束，即 **x 方向的编号先增加，其次为 y，最后为 z**。
+
+## 6、线程束的调度
+
+CUDA 核函数执行时，一个 SM 中可以同时驻留多个线程块，每个线程块又划分为若干个线程束。线程束调度器（Warp Scheduler）从就绪的线程束中选择并发射指令。
+
+<figure class="render-example">
+
+![双调度器示意图，左侧 Warp 8 的第 11 和第 12 条指令之间穿插了其他 Warp 的指令](./assets/cuda-thread-indexing/05-warp-scheduler.png)
+
+</figure>
+
+如上图左侧，warp 8 的第 11 条指令和第 12 条指令之间，穿插了 warp 2 的第 42 条指令、warp 14 的第 95 条指令等。在此过程中，warp 8 中各个线程的寄存器等状态仍保留在 SM 中。
+
+图中以 2 个线程束调度器为例。不同架构下调度器的个数有所区别，Tesla V100 的每个 SM 中有 4 个线程束调度器。
+
+## 7、SM 的占用率（Occupancy）
+
+下面以 [NVIDIA Volta 调优指南](https://docs.nvidia.com/cuda/volta-tuning-guide/index.html)中的 Tesla V100 为例，单个 SM 的相关参数如下。
+
+- 最多驻留 32 个线程块，最多驻留 64 个线程束，即 64 × 32 = 2048 个线程。
+- 共有 65536 个 32 位寄存器，即 65536 × 4 B = 256 KiB。
+- 每个 SM 最多可配置 96 KiB 的共享内存。
+
+**理论占用率 = 当前核函数在一个 SM 上最多能驻留的线程束数 / 该 SM 支持的最大线程束数。**
+
+假设一个线程块有 128 个线程，即 4 个线程束。要达到 100% 的占用率，一个 SM 中需要同时驻留 64 / 4 = 16 个线程块。下表中共享内存按 96 KiB 计算（暂不考虑分配粒度及其他限制）。
+
+| 每线程寄存器数 | 每块共享内存 | 最多驻留块数 | 理论占用率 |
+| -------------- | ------------ | ------------ | ---------- |
+| 32             | 6 KiB        | 16           | 100%       |
+| 64             | 6 KiB        | 8            | 50%        |
+| 32             | 12 KiB       | 8            | 50%        |
+
+a. 每个线程使用 64 个寄存器时，一个线程块就需要 128 × 64 = 8192 个寄存器。故一个 SM 中最多能驻留 65536 / 8192 = 8 个线程块，占用率为 8 × 4 / 64 = 50%。
+
+b. 每个线程使用的寄存器数仍为 32，若每个线程块使用 12 KiB 的共享内存，则最多能驻留 96 / 12 = 8 个线程块，占用率同样为 50%。
+
+注意寄存器数按**每个线程**计算，共享内存大小按**每个线程块**计算。
+
+可通过 `cudaOccupancyMaxActiveBlocksPerMultiprocessor` 查询指定核函数在一个 SM 上最多能驻留的线程块数。理论占用率为 50% 并不代表 SM 有一半时间空闲。
+
+## 8、线程块与 SM 的对应关系
+
+<figure class="render-example">
+
+![左边是软件中的 Thread、Thread Block 和 Grid，右边是硬件中的 CUDA Core、SM 和 Device](./assets/cuda-thread-indexing/06-hardware.png)
+
+</figure>
+
+如上图，左侧为程序中划分的 Thread、Thread Block 和 Grid，右侧为硬件中的 CUDA Core、SM 和 Device。
+
+**同一个线程块中的线程均在同一个 SM 上执行，一个 SM 上可以同时驻留多个线程块。**
+
+以上表中每个线程使用 64 个寄存器的情况为例，一个 SM 上可驻留 8 × 128 = 1024 个线程。这里的 1024 为驻留线程数，不能由此得出一个 SM 中有 1024 个 CUDA Core。
+
+## 9、延迟隐藏
+
+a. 假设 warp 0 中某条指令需要用到上一次访存的结果，数据还未返回。在 warp 0 等待的过程中穿插执行其他线程束的指令，即延迟隐藏。
+
+<figure class="render-example">
+
+![上方 Warp 0 等待期间，Warp 2 和 3 继续执行。下方调度器在没有就绪 Warp 时出现空档](./assets/cuda-thread-indexing/07-latency.png)
+
+</figure>
+
+如上图，调度器 0 在这段时间内先后调度了 warp 2 和 warp 3，warp 0 本次访存所需的时间并没有缩短。调度器 1 对应的空白部分表示当时没有就绪的线程束可供调度。
+
+b. **延迟、吞吐量和带宽**
+
+以访存为例，一次请求从发出到完成所需的时间即延迟。按请求数计算，吞吐量为单位时间内完成的请求个数。实际传输的数据量除以所用的时间即实测带宽，一般用 GB/s 表示。
+
+根据 [Little 定律](https://www.nvidia.com/en-us/on-demand/session/gtc25-S72575/)，在稳定状态下，**平均未完成的请求数 = 平均延迟 × 平均吞吐量**。
+
+比如一次访存平均需要 100 个时钟周期，每个时钟周期平均完成 2 个请求，则平均有 100 × 2 = 200 个请求尚未完成。由于一个线程束可以发出多个相互独立的请求，故这里的 200 为请求数，不能直接当作线程束的个数。
+
+## 10、线程束分化
+
+```cpp
+if (con)
+{
+    // 执行代码段 A
+}
+else
+{
+    // 执行代码段 B
+}
+```
+
+假设这段代码是核函数的一部分，一个线程束中有 16 个线程满足 `con`，执行 `if` 中的代码段，另外 16 个线程不满足 `con`，执行 `else` 中的代码段。**同一个线程束中的线程执行了不同的分支，即线程束分化。**
+
+线程束采用 SIMT（单指令多线程）的方式执行。上述两个分支的执行过程如下图所示。
+
+<figure class="render-example">
+
+![横轴为 Warp 内的线程，时间沿纵轴向下。蓝色是共同路径，橙色和绿色是两条分支，紫色表示当前不参与执行的位置](./assets/cuda-thread-indexing/08-divergence.png)
+
+</figure>
+
+图中每一列代表一个线程。执行 `if` 中的代码时（橙色部分），不满足 `con` 的线程暂不参与执行（紫色部分）。同理，执行 `else` 中的代码时（绿色部分），满足 `con` 的线程暂不参与执行。每个分支中只有部分线程参与计算，并行度降低。分支结束后再一起执行蓝色部分的代码。
+
+**注意线程束分化研究的是同一个线程束中的线程。** 以 8 × 8 的线程块为例，由于 x 方向的编号先增加，故前 4 行为 warp 0，后 4 行为 warp 1（假设 64 个线程均有效）。
+
+a. 当 `con` 为 `threadIdx.x < 4` 时，每行前 4 个线程执行 `if`，后 4 个执行 `else`。故两个线程束内部均产生分化。
+
+b. 当 `con` 为 `threadIdx.y < 4` 时，前 4 行（warp 0）均执行 `if`，后 4 行（warp 1）均执行 `else`，此时没有产生线程束分化。
+
+上述两个条件对应的像素点不同，不能直接替换。实际处理时，在保证计算结果不变的前提下，尽量将执行相同分支的任务分配到同一个线程束中。对于较短的分支，编译器也可能采用谓词指令。
+
+## 补充说明
+
+### 1、RGB-D 深度图的索引
+
+在 [RGB-D 实时稠密重建系统](../projects/rgbd-dense-reconstruction.md)中，光线投射时采用 8 × 8 的线程块，一个线程对应一个像素点。
+
+下面以深度值的单位换算（mm 转 m）为例，说明第 4 点中二维索引的计算过程。假设输入、输出数组均按行连续存放，省略显存分配及数据拷贝的过程。
 
 ```cpp
 __global__ void toMeters(const unsigned short* mm, float* out,
@@ -102,6 +256,8 @@ __global__ void toMeters(const unsigned short* mm, float* out,
 }
 ```
 
+核函数的调用如下。
+
 ```cpp
 // 主机端，d_mm 和 d_out 已分配好，宽高为正
 dim3 block(8, 8);
@@ -110,41 +266,13 @@ dim3 grid((width  + block.x - 1) / block.x,
 toMeters<<<grid, block>>>(d_mm, d_out, width, height);
 ```
 
-这里还有一个前提。若用 [cudaMallocPitch](https://docs.nvidia.com/cuda/cuda-runtime-api/cuda_runtime_api/group__CUDART__MEMORY.html) 分配二维内存，相邻两行之间可能有填充。此时要按返回的 `pitch` 找到行首，它的单位是**字节**。行宽、内存行距和线程覆盖宽度得分开看。
+当 `width = 13`、`height = 6` 时，`grid.x = 2`，`grid.y = 1`，共启动 2 × 8 × 8 = 128 个线程。图像有 13 × 6 = 78 个像素点，其余 50 个线程在判断边界条件时直接返回。
 
-## 三维索引和体素块
+### 2、RGB-D 深度融合过程中体素的索引
 
-把网格和线程块都扩展到三维，位置的计算方法没变。下图左侧紫色区域表示一个线程块，把它放大，就能在右侧看到块内的橙色线程。
+`integrateDepthMapKernel` 中一个体素块的大小为 8 × 8 × 8，共有 512 个体素。这里采用的是**一维线程块**，一个线程块包含 512 个线程，每个线程处理一个体素。
 
-<figure class="render-example">
-
-![左侧在 Grid 中用 blockIdx 定位一个 Block，右侧放大该 Block，用 threadIdx 定位其中的线程](./assets/cuda-thread-indexing/04-index-3d.png)
-
-</figure>
-
-对于按 `[z][y][x]` 存放的连续数组，x 变化最快。假设每行有 `nx` 个元素，每层有 `ny` 行，沿 z 方向走一层，就要跨过 `nx × ny` 个元素。
-
-```cpp
-int x = blockIdx.x * blockDim.x + threadIdx.x;
-int y = blockIdx.y * blockDim.y + threadIdx.y;
-int z = blockIdx.z * blockDim.z + threadIdx.z;
-if (x >= nx || y >= ny || z >= nz) return;
-
-size_t index = (size_t(z) * ny + y) * nx + x;
-```
-
-把三个坐标换成块内坐标，把尺寸换成 `blockDim`，就得到了三维线程块内的线性线程号。这个编号只在当前线程块内唯一。
-
-```cpp
-unsigned tid = (threadIdx.z * blockDim.y + threadIdx.y)
-             * blockDim.x + threadIdx.x;
-```
-
-### RGB-D 深度融合里的 512 个线程
-
-在 RGB-D 项目里，光线投射按输出像素分配工作，深度融合则按体素分配工作。这里容易把两个“块”混在一起。**体素块组织数据，线程块组织计算。**
-
-项目的 `integrateDepthMapKernel` 用了反过来的映射。一个体素块有 **8 × 8 × 8 = 512** 个体素，启动时给它分配一个包含 512 个线程的**一维**线程块。`blockIdx.x` 用来查当前参与融合的体素块列表，`threadIdx.x` 则还原成块内的三维坐标。
+`blockIdx.x` 用来索引当前参与融合的体素块列表，由 `threadIdx.x` 计算出当前体素在体素块中的三维坐标。相当于第 5 点中由三维坐标计算线性编号的逆过程。
 
 ```cpp
 unsigned i = threadIdx.x;  // 0…511
@@ -153,114 +281,37 @@ unsigned y = (i / 8) % 8;
 unsigned z = i / 64;
 ```
 
-例如 `i = 157`，先跳过两层共 128 个体素，再跳过三行共 24 个，剩下 5 个，得到 **(5, 3, 2)**。加上该块在体素网格中的起始坐标，得到全局体素坐标，再换算到世界空间。要读写体素数组时，则用该块的存储起点加 157。稀疏哈希表里，空间位置和存储位置需要分别计算。
+比如 `threadIdx.x = 157`，由于 157 = 2 × 64 + 3 × 8 + 5，故该体素在体素块中的坐标为 `(5, 3, 2)`。
 
-## SM 如何调度线程束
+这里需要注意，计算体素的空间位置时，需要加上当前体素块在体素网格中的起始坐标。访问体素数组时，则在当前体素块对应的存储起始下标上加 157。
 
-SM 里有执行单元、Warp 调度器、寄存器文件、共享内存和一级缓存。线程块驻留在 SM 上以后，调度器会从已就绪的 Warp 中选出可以发射的指令。
+### 3、3DGS 分块重建中掩膜的生成
 
-<figure class="render-example">
+[大场景 3DGS 分块重建系统](../projects/large-scene-3dgs.md)中，根据深度值将像素点反投影到三维空间，判断该点是否在当前分块的扩展区域内。一个像素点的判断结果用 1 bit 即可表示，故一个线程束中 32 个线程的判断结果刚好可以用一个 32 位无符号整数存放。
 
-![双调度器示意图，左侧 Warp 8 的第 11 和第 12 条指令之间穿插了其他 Warp 的指令](./assets/cuda-thread-indexing/05-warp-scheduler.png)
+程序中采用一维线程块，每个线程块包含 256 个线程。为使同一个线程束中的线程对应同一行的像素点，将每行分配的线程数向上补齐到 32 的整数倍。
 
-</figure>
+假设图像宽度为 35，第 1 行的前 32 个像素点对应 warp 0，剩下的 3 个像素点对应 warp 1。如果不补齐，则第 2 行的第 1 个像素点也分配到了 warp 1 中。
 
-沿着左边一列往下看，绿色的 Warp 8 执行完第 11 条指令后，下一条绿色指令并没有紧跟着出现。中间先穿插了蓝色的 Warp 2 和红色的 Warp 14。Warp 8 的执行状态仍保存在 SM 上，等它就绪后就可以继续执行第 12 条指令。
+| 用途       | 每行占用    | 第 2 行起始位置 |
+| ---------- | ----------- | --------------- |
+| 线程分工   | 64 个线程   | 全局线程号 64   |
+| 输入深度图 | 35 个深度值 | 元素下标 35     |
+| 输出掩膜   | 5 个字节    | 字节偏移 5      |
 
-图中画了两个调度器，用来说明不同 Warp 的指令如何交替发射。调度器数量随架构变化，下面用来算占用率的 Volta V100 每个 SM 有 4 个调度器。
+注意这里补齐的是**每行分配的线程数**，深度图每行仍然只有 35 个深度值。输出掩膜每 8 个像素点占用 1 个字节，故每行需要 5 个字节。
 
-### 寄存器和共享内存如何限制占用率
+以第 1 行的 warp 1 为例，只有前 3 个线程对应有效的像素点，其余 29 个线程不读取深度值，判断结果置为 `false`。32 个线程均参与 [`__ballot_sync`](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html) 投票。
 
-按 [NVIDIA Volta 调优指南](https://docs.nvidia.com/cuda/volta-tuning-guide/index.html)，Tesla V100 的一个 SM 最多驻留 64 个 Warp（2,048 个线程），同时最多驻留 32 个线程块。每个 SM 有 65,536 个 32 位寄存器，换算成容量是 `65,536 × 4 B = 256 KiB`。
+假设最后 3 个像素点的判断结果依次为 1、1、0。
 
-假设每块 128 个线程，即 4 个 Warp。要达到 64 个 Warp 的上限，需要同时驻留 16 个这样的块。表中后两行分别将第一行的一项资源用量翻倍。假定共享内存配置为 96 KiB，暂不考虑分配粒度和其他限制。
+a. 线程束中第 1 个线程（lane 0）对应投票结果的最低位，故结果的低 3 位为 `011`。
 
-| 每线程寄存器数 | 每块共享内存 | 最多驻留块数 | 理论占用率 |
-| -------------- | ------------ | ------------ | ---------- |
-| 32             | 6 KiB        | 16           | 100%       |
-| 64             | 6 KiB        | 8            | 50%        |
-| 32             | 12 KiB       | 8            | 50%        |
+b. 写入 1 bit 的 PNG 图像时，最左侧的像素点对应字节的最高位。故由 lane 0 调用 `__brev`，将 32 位的顺序反转，取最高的一个字节 `11000000`（即 `0xC0`），写到该行的第 5 个字节。
 
-第二行受寄存器限制。每块需要 `128 × 64 = 8,192` 个寄存器，单个 SM 最多能放下 8 个这样的块，共 32 个 Warp。第三行则受共享内存限制，`96 ÷ 12 = 8`，结果相同。
+注意，前面进行深度值单位换算时，超出图像范围的线程可以直接 `return`。这里整个线程束参与投票，补齐的线程也要执行 `__ballot_sync`。
 
-这里的**理论占用率**是资源允许同时驻留的 Warp 数与硬件上限之比。50% 不代表 GPU 有一半时间空闲，100% 也不保证运行最快。我会先用 `cudaOccupancyMaxActiveBlocksPerMultiprocessor` 估算指定核函数能驻留多少个块，再对照实际耗时判断瓶颈。
-
-<figure class="render-example">
-
-![左边是软件中的 Thread、Thread Block 和 Grid，右边是硬件中的 CUDA Core、SM 和 Device](./assets/cuda-thread-indexing/06-hardware.png)
-
-</figure>
-
-回到这张软硬件对照图，我主要看中间一行。一个线程块由一个 SM 执行，而一个 SM 可以同时驻留多个线程块。最上面一行也要结合调度来看，线程并不会一直独占某个 CUDA Core。
-
-## 延迟隐藏
-
-一条算术指令可能在等上一条指令的结果，一条访存指令也可能在等数据返回。具体要等多久，与 GPU 架构、指令类型和缓存命中情况有关。下面这张时间线里，我觉得最值得看的是上下两行中间的差别。
-
-<figure class="render-example">
-
-![上方 Warp 0 等待期间，Warp 2 和 3 继续执行。下方调度器在没有就绪 Warp 时出现空档](./assets/cuda-thread-indexing/07-latency.png)
-
-</figure>
-
-上面一行，Warp 0 等待时，调度器先发射 Warp 2 和 Warp 3 的指令，随后再回到 Warp 0。下面一行的白色空档表示该调度器当时没有可以发射指令的 Warp。**延迟隐藏利用的是等待时间，单次访问本身仍然需要这么久。**
-
-延迟描述一次操作需要等多久，吞吐量描述单位时间能完成多少工作，内存带宽则关注单位时间传输了多少字节。比较带宽时，还要分清理论峰值和实测值。
-
-按 [Little 定律](https://www.nvidia.com/en-us/on-demand/session/gtc25-S72575/)，系统稳定运行时，平均在途请求数等于请求吞吐量乘以平均延迟。假设某类请求平均需要 100 个周期才能完成，希望稳定达到每周期完成 2 个请求，那么平均需要约 `100 × 2 = 200` 个尚未完成的请求。一个 Warp 可以发出多个独立请求，因此不能把 200 直接当成需要驻留的 Warp 数。这也是我算这类题时先写单位的原因。
-
-## 线程束分化
-
-同一个 Warp 中有 32 个线程。如果 16 个线程满足条件，另外 16 个不满足，在 SIMT（单指令、多线程）模型下，下面这段代码怎么执行？
-
-```cpp
-if (con) {
-    // 执行路径 A
-} else {
-    // 执行路径 B
-}
-```
-
-<figure class="render-example">
-
-![横轴为 Warp 内的线程，时间沿纵轴向下。蓝色是共同路径，橙色和绿色是两条分支，紫色表示当前不参与执行的位置](./assets/cuda-thread-indexing/08-divergence.png)
-
-</figure>
-
-图里每一列代表一个线程。沿时间轴从上往下看，蓝色区域里所有线程执行相同的代码。进入分支后，橙色路径上的线程执行时，其余位置显示为紫色。轮到绿色路径时，两组线程的角色对调。最后又回到蓝色的共同路径。
-
-判断分化要看**同一个 Warp 内部**。两个 Warp 各自选择不同的分支，只要各自内部的线程选择一致，就不会因为这个条件产生束内分化。
-
-### 按行和按列划分有何区别
-
-再看一个所有线程都有效的 8 × 8 块。x 方向的编号变化最快，每行 8 个线程，前 4 行组成 Warp 0，后 4 行组成 Warp 1。
-
-- **按列分**，条件是 `threadIdx.x < 4`。每个 Warp 中有 16 个线程走 A、16 个走 B。
-- **按行分**，条件是 `threadIdx.y < 4`。Warp 0 的 32 个线程都走 A，Warp 1 的 32 个线程都走 B。
-
-这两个条件会选中不同的像素，直接把 x 改成 y 会改变结果。要减少分化，可以在保持计算结果不变的前提下，把走相同路径的任务尽量分给同一个 Warp。短分支还可能被编译器转换成谓词指令，单凭代码中有几个 `if` 无法推断它会慢多少。
-
-## 3DGS 掩膜为什么要给每行补齐
-
-在[大场景 3DGS 分块重建系统](../projects/large-scene-3dgs.md)中，生成训练掩膜时，要判断一个像素对应的三维点是否落在当前分块的扩展区内。每个像素只需记录一个布尔值，所以一个 Warp 正好可以收集 32 个像素的判断结果。
-
-这里用一维线程块，每块 256 个线程。程序把每行分配的线程数向上补齐到 32 的倍数，让每个 Warp 只处理一行中的像素。假设宽度为 35 个像素，三种宽度各有用途。
-
-| 用途       | 每行占用      | 第二行从哪里开始 |
-| ---------- | ------------- | ---------------- |
-| 线程分工   | 64 个线程位置 | 全局线程号 64    |
-| 输入深度图 | 35 个深度值   | 元素下标 35      |
-| 输出掩膜   | 5 个字节      | 字节偏移 5       |
-
-第一组线程处理第 0 至 31 列。第二组只有前三个位置对应真实像素，第 35 至 63 列不读深度，判断结果保留为 `false`。在这份实现里，整组线程都会执行 [`__ballot_sync`](https://docs.nvidia.com/cuda/cuda-programming-guide/05-appendices/cpp-language-extensions.html)，把各自的判断合成一个 32 位整数。
-
-假设最后三个像素依次是「保留、保留、丢弃」。lane 0 对应最低位，因此投票结果的低三位写成 `011`。为了让 PNG 每个字节的最高位对应最左边的像素，lane 0 用 `__brev` 翻转 32 位的顺序，只写出最高的一个字节 `11000000`，也就是 `0xC0`。另外三个字节超过了这一行的范围，跳过不写。
-
-前面做深度单位换算时，越界线程可以直接返回。这里则让补齐的线程保留 `false`，一起参加投票。这样看投票结果的每一位，就能知道它对应哪一列。
-
-下次再读一个 CUDA 核函数，我会先挑一个靠近边界的线程，手算它的块内编号、数据坐标和数组下标。确认它读写的位置正确后，再看同一 Warp 里的其他线程访问哪里、走哪条路径，最后结合寄存器和共享内存用量分析性能。
-
-## 查阅资料
+## 参考资料
 
 - [CUDA Programming Guide · 线程层级与执行模型](https://docs.nvidia.com/cuda/cuda-programming-guide/01-introduction/programming-model.html)
 - [CUDA Programming Guide · 编写 SIMT 核函数](https://docs.nvidia.com/cuda/cuda-programming-guide/02-basics/writing-cuda-kernels.html)

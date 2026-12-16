@@ -77,20 +77,11 @@ const projects = defineCollection({
           title: z.string().min(1),
           src: z.string().regex(/^\/videos\/[a-z0-9-]+\.mp4$/),
           duration: z.string().regex(/^\d+:[0-5]\d$/),
-          caption: z.string().min(1),
           id: z
             .string()
             .regex(/^[a-z][a-z0-9-]*$/)
             .optional(),
           group: z.string().min(1).optional(),
-          chapters: z
-            .array(
-              z.object({
-                time: z.string().regex(/^\d+:[0-5]\d$/),
-                label: z.string().min(1),
-              })
-            )
-            .optional(),
         })
       )
       .default([]),

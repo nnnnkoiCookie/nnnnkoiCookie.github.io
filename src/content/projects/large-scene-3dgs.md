@@ -21,14 +21,6 @@ videos:
     id: "campus"
     src: "/videos/3dgs-campus.mp4"
     duration: "00:20"
-    caption: "从校园全景推近楼群，在第 8 秒并排查看深度图、彩色图和法线图，对照屋顶边缘与立面转角。"
-    chapters:
-      - time: "00:06"
-        label: "楼群近景"
-      - time: "00:08"
-        label: "三栏对照"
-      - time: "00:17"
-        label: "运动场"
 highlights:
   - label: "数据采集"
     text: "使用搭载 RTK 模块的无人机采集覆盖超过 2 km² 的影像，通过空中三角测量优化相机位姿。"

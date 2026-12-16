@@ -4,6 +4,7 @@ import {
   internships,
   skills,
   awards,
+  campusExperiences,
   updates,
 } from "@/data/profile";
 import { getProjects } from "@/utils/getProjects";
@@ -156,6 +157,21 @@ const notes = printable
           </li>
         ))}
       </ul>
+    </ResumeSection>
+  )
+}
+{
+  campusExperiences.length > 0 && (
+    <ResumeSection id="campus-life" title="校园经历和志愿服务经历">
+      {campusExperiences.map(item => (
+        <div class="entry">
+          <div class="entry-heading">
+            <h3>{item.title}</h3>
+            <span class="entry-time">{item.period}</span>
+          </div>
+          <p>{item.description}</p>
+        </div>
+      ))}
     </ResumeSection>
   )
 }

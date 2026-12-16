@@ -4,10 +4,6 @@ import type { CollectionEntry } from "astro:content";
 type Props = { videos: CollectionEntry<"projects">["data"]["videos"] };
 const { videos } = Astro.props;
 const groups = [...new Set(videos.map(video => video.group))];
-function toSeconds(time: string) {
-  const [minutes, seconds] = time.split(":").map(Number);
-  return minutes * 60 + seconds;
-}
 ---
 
 <section id="demo" aria-labelledby="demo-heading">
@@ -19,13 +15,13 @@ function toSeconds(time: string) {
         <project-videos>
           {videos
             .filter(video => video.group === group)
-            .map(({ id, title, src, duration, caption, chapters }) => (
+            .map(({ id, title, src, duration }) => (
               <figure id={id}>
                 <a
                   class="watch"
                   data-astro-prefetch="false"
                   data-astro-reload
-                  href={src}
+                  href={`${src}?v=2`}
                   aria-label={`播放${title}，${duration}`}
                 >
                   <span class="play" aria-hidden="true">
@@ -39,25 +35,7 @@ function toSeconds(time: string) {
                     </svg>
                   </span>
                   <span>{title}</span>
-                  <span class="duration">{duration}</span>
                 </a>
-                <figcaption>
-                  {caption}
-                  {chapters && chapters.length > 0 && (
-                    <span class="seeks">
-                      {chapters.map(({ time, label }) => (
-                        <a
-                          href={src + "#t=" + toSeconds(time)}
-                          data-time={toSeconds(time)}
-                          data-astro-prefetch="false"
-                          data-astro-reload
-                        >
-                          {time}　{label}
-                        </a>
-                      ))}
-                    </span>
-                  )}
-                </figcaption>
               </figure>
             ))}
         </project-videos>
@@ -82,13 +60,8 @@ function toSeconds(time: string) {
         !(event.target instanceof Element)
       )
         return;
-      const trigger = event.target.closest<HTMLAnchorElement>(
-        "a.watch, a[data-time]"
-      );
-      const link = trigger
-        ?.closest("figure")
-        ?.querySelector<HTMLAnchorElement>("a.watch");
-      if (!trigger || !link) return;
+      const link = event.target.closest<HTMLAnchorElement>("a.watch");
+      if (!link) return;
       event.preventDefault();
 
       // Astro replaces media elements during navigation. Use the live player at click time.
@@ -100,8 +73,6 @@ function toSeconds(time: string) {
         this.querySelector("a[aria-current]")?.removeAttribute("aria-current");
         link.setAttribute("aria-current", "true");
       }
-      if (trigger.dataset.time !== undefined)
-        player.currentTime = Number(trigger.dataset.time);
       player.hidden = false;
       player.focus({ preventScroll: true });
       player.scrollIntoView({ block: "nearest" });
@@ -113,6 +84,8 @@ function toSeconds(time: string) {
     private createPlayer() {
       const player = document.createElement("video");
       player.controls = true;
+      player.defaultMuted = true;
+      player.muted = true;
       player.playsInline = true;
       player.preload = "none";
       player.addEventListener("play", () => {
@@ -163,22 +136,6 @@ function toSeconds(time: string) {
   .group-heading + project-videos {
     border-bottom: 1px solid var(--border);
   }
-  .seeks {
-    display: flex;
-    gap: 0.6em 1.2em;
-    flex-wrap: wrap;
-    margin: 0.6em 0 0.1em;
-  }
-  .seeks a {
-    font-size: 0.94em;
-    font-weight: 500;
-    text-decoration: underline;
-    text-underline-offset: 0.22em;
-    color: var(--accent);
-  }
-  .seeks a:hover {
-    text-decoration-thickness: 2px;
-  }
   #demo figure:target .play {
     background: var(--accent);
     color: var(--accent-foreground);
@@ -200,6 +157,7 @@ function toSeconds(time: string) {
   .play {
     display: grid;
     place-items: center;
+    flex: none;
     inline-size: 1.85em;
     block-size: 1.85em;
     border-radius: 50%;
@@ -210,20 +168,6 @@ function toSeconds(time: string) {
     color: var(--accent-foreground);
     background: var(--accent);
     border-color: var(--accent);
-  }
-  .duration {
-    margin-inline-start: auto;
-    font:
-      0.85em Menlo,
-      Consolas,
-      monospace;
-    color: var(--muted-foreground);
-  }
-  figcaption {
-    padding-inline-start: 2.85em;
-    color: var(--muted-foreground);
-    margin-top: 0.15em;
-    font-size: 0.9em;
   }
   project-videos :global(video:not([hidden])) {
     display: block;

@@ -93,4 +93,18 @@ export const awards = [
   },
 ];
 
+export const campusExperiences = [
+  {
+    title: "本科班长",
+    period: "2021.09 – 2025.06",
+    description: "多次获评校优秀学生干部，所在班级获校级“优良学风班级”称号。",
+  },
+  {
+    title: "杭州亚（残）运会志愿服务",
+    period: "2023.10 – 2024.05",
+    description:
+      "担任火炬手，负责校内近 1,800 名志愿者的服装与物资调配。累计志愿服务 679 小时，获评校十佳志愿者。",
+  },
+];
+
 export const updates: { date: string; text: string; href?: string }[] = [];

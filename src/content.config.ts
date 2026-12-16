@@ -69,6 +69,16 @@ const projects = defineCollection({
     coverAlt: z.string().optional(),
     github: z.url().optional(),
     demo: z.url().optional(),
+    videos: z
+      .array(
+        z.object({
+          title: z.string().min(1),
+          src: z.string().regex(/^\/videos\/[a-z0-9-]+\.mp4$/),
+          duration: z.string().regex(/^\d+:[0-5]\d$/),
+          caption: z.string().min(1),
+        })
+      )
+      .default([]),
     order: z.number().int().default(0),
   }),
 });

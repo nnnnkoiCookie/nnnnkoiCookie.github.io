@@ -20,6 +20,11 @@ highlights: []
 # period: "2026.03 – 至今"
 # relatedNote: "my-note"
 # demo: "https://example.com/demo"
+# videos:
+#   - title: "演示标题"
+#     src: "/videos/example.mp4"
+#     duration: "00:20"
+#     caption: "简要说明画面与观察重点。"
 # cover: "/images/projects/example.webp"
 # coverAlt: "项目效果图的具体说明"
 ---

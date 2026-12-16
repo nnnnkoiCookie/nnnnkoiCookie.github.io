@@ -1,0 +1,149 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+type Props = { videos: CollectionEntry<"projects">["data"]["videos"] };
+const { videos } = Astro.props;
+---
+
+<section id="demo" aria-labelledby="demo-heading">
+  <h2 id="demo-heading">项目演示</h2>
+  <project-videos>
+    {
+      videos.map(({ title, src, duration, caption }) => (
+        <figure>
+          <a class="watch" href={src} aria-label={`播放${title}，${duration}`}>
+            <span class="play" aria-hidden="true">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                fill="currentColor"
+              >
+                <path d="M5 2.7v12.6L15 9z" />
+              </svg>
+            </span>
+            <span>{title}</span>
+            <span class="duration">{duration}</span>
+          </a>
+          <figcaption>{caption}</figcaption>
+        </figure>
+      ))
+    }
+  </project-videos>
+</section>
+
+<script>
+  // The MP4 links also work without JavaScript. Mount just one player on demand.
+  class ProjectVideos extends HTMLElement {
+    connectedCallback() {
+      if (this.querySelector("video")) return;
+      const player = document.createElement("video");
+      player.controls = true;
+      player.playsInline = true;
+      player.preload = "none";
+      player.hidden = true;
+      this.append(player);
+      const fallback = document.createElement("a");
+      fallback.textContent = "无法播放，直接打开 MP4";
+      const links = this.querySelectorAll("a");
+      for (const link of links) {
+        link.addEventListener("click", event => {
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+            return;
+          event.preventDefault();
+          fallback.remove();
+          if (player.src !== link.href || player.error) {
+            player.src = link.href;
+            player.setAttribute("aria-label", link.innerText);
+            for (const item of links) item.removeAttribute("aria-current");
+            link.setAttribute("aria-current", "true");
+          }
+          player.hidden = false;
+          player.focus({ preventScroll: true });
+          player.scrollIntoView({ block: "nearest" });
+          player.play().catch(() => {
+            // Browsers can require a second tap on their own controls.
+          });
+        });
+      }
+      player.addEventListener("error", () => {
+        player.hidden = true;
+        const selected = this.querySelector("a[aria-current]");
+        if (selected) {
+          fallback.href = player.src;
+          selected.after(fallback);
+          selected.removeAttribute("aria-current");
+        }
+      });
+    }
+  }
+  if (!customElements.get("project-videos"))
+    customElements.define("project-videos", ProjectVideos);
+</script>
+
+<style>
+  #demo {
+    margin-top: 1.65em;
+  }
+  #demo h2 {
+    padding-bottom: 0.34em;
+    border-bottom: 1px solid var(--border);
+    font-size: 1.23em;
+  }
+  project-videos {
+    display: block;
+  }
+  figure {
+    padding: 0.82em 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .watch {
+    display: flex;
+    align-items: center;
+    gap: 0.7em;
+    font-weight: 600;
+    width: 100%;
+  }
+  .play {
+    display: grid;
+    place-items: center;
+    inline-size: 1.85em;
+    block-size: 1.85em;
+    border-radius: 50%;
+    background: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .watch:is(:hover, :focus-visible, [aria-current]) .play {
+    color: var(--accent-foreground);
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .duration {
+    margin-inline-start: auto;
+    font:
+      0.85em Menlo,
+      Consolas,
+      monospace;
+    color: var(--muted-foreground);
+  }
+  figcaption {
+    padding-inline-start: 2.85em;
+    color: var(--muted-foreground);
+    margin-top: 0.15em;
+    font-size: 0.9em;
+  }
+  project-videos :global(video:not([hidden])) {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: 72vh;
+    object-fit: contain;
+    background: #101418;
+    margin-top: 1em;
+  }
+  @media print {
+    #demo {
+      display: none;
+    }
+  }
+</style>

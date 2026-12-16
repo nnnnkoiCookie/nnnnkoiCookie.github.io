@@ -18,6 +18,7 @@ const {
   coverAlt,
   github,
   demo,
+  videos,
   highlights,
   relatedNote,
 } = project.data;
@@ -26,6 +27,10 @@ const label = kind === "课程实践" ? "课程主题" : "技术栈";
 const Heading = variant === "detail" ? "h1" : "h3";
 const links = [
   ...(variant === "detail" ? [] : [{ href, text: "项目详情" }]),
+  ...(videos.length && variant !== "detail"
+    ? [{ href: href + "#demo", text: "项目演示" }]
+    : []),
+  ...(demo ? [{ href: demo, text: "外部演示" }] : []),
   ...(relatedNote
     ? [
         {
@@ -35,7 +40,6 @@ const links = [
       ]
     : []),
   ...(github ? [{ href: github, text: "GitHub 源码" }] : []),
-  ...(demo ? [{ href: demo, text: "项目演示" }] : []),
 ];
 ---
 

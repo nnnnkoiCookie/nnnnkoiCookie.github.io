@@ -2,6 +2,7 @@
 import { getCollection, render, type CollectionEntry } from "astro:content";
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
 import ProjectCard from "@/components/ProjectCard.astro";
+import ProjectVideos from "@/components/ProjectVideos.astro";
 import { profile } from "@/data/profile";
 import { isPublished } from "@/utils/content-date.mjs";
 
@@ -27,6 +28,11 @@ const { Content } = await render(project);
   <a class="back-projects" href="/projects/">← 项目经历</a>
   <div data-pagefind-body>
     <ProjectCard {project} variant="detail" />
+    {
+      project.data.videos.length > 0 && (
+        <ProjectVideos videos={project.data.videos} />
+      )
+    }
     <article class="app-prose profile-article"><Content /></article>
   </div>
 </ProfileLayout>

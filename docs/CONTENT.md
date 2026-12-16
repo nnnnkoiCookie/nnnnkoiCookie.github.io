@@ -53,7 +53,9 @@ src/content/notes/astro/content-collections.md
 
 ## 项目演示视频
 
-大场景和室内重建分别对应 `src/content/projects/large-scene-3dgs.md` 和 `src/content/projects/rgbd-dense-reconstruction.md`。将可公开的视频放到外部托管服务，在相应文件顶部的 YAML 中添加 `demo: "https://…"`，换成可以直接访问的完整观看链接。首页、简历和项目页会同时显示“项目演示”。没有链接时省略该字段。原始视频、答辩材料和私人简历请留在仓库外。
+大场景和室内重建分别对应 `src/content/projects/large-scene-3dgs.md` 和 `src/content/projects/rgbd-dense-reconstruction.md`。在项目文件顶部的 `videos` 数组里按展示顺序维护片名、文件路径、时长与说明，示例见 `templates/project.md`。网页用的 MP4 放在 `public/videos/`，用小写英文、数字和连字符命名。首页和简历的“项目演示”会跳到项目页的播放器，点击片名才加载视频。若只有外部观看地址，可填写 `demo`。没有视频时省略这些字段。
+
+已核实的训练耗时、峰值显存或扫描性能可以追加到各项目的 `highlights` 中，并在正文交代测试环境。GAMES202 有可展示的作业后，再补充对应项目的 `videos` 或 `github`，按需要开启 `includeInCV`。原始视频、答辩材料及私人简历留在仓库外。
 
 ## 图片与附件
 

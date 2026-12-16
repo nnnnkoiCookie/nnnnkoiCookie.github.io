@@ -72,11 +72,6 @@ const notes = printable
 {
   projects.length > 0 && (
     <ResumeSection id="selected-work" title="项目经历">
-      {printable && (
-        <p class="resume-callout">
-          更多技术细节与相关笔记见<a href="/projects/">项目经历</a>。
-        </p>
-      )}
       {projects.map(project => (
         <ProjectCard {project} variant={printable ? "cv" : "summary"} />
       ))}

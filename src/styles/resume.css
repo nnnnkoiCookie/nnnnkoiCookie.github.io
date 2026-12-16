@@ -145,8 +145,7 @@ details[open] > .section-title::before {
 .section-title:hover h2 {
   color: var(--accent);
 }
-.entry + .entry,
-.resume-callout + .entry {
+.entry + .entry {
   margin-top: 1.55em;
 }
 .entry-heading {
@@ -420,7 +419,7 @@ details[open] > .section-title::before {
 @media print {
   @page {
     size: A4;
-    margin: 12mm 15mm;
+    margin: 10mm 13mm;
   }
   html:has(.print-cv),
   html:has(.print-cv) body {
@@ -461,7 +460,7 @@ details[open] > .section-title::before {
   }
   .print-cv .resume-content {
     font-size: 9.5pt;
-    line-height: 1.4;
+    line-height: 1.32;
   }
   .print-cv .cv-header {
     margin-bottom: 0.45em;
@@ -502,9 +501,10 @@ details[open] > .section-title::before {
     margin-top: 0.1em;
   }
   .print-cv .awards {
+    line-height: 1.28;
     break-inside: avoid;
   }
   .print-cv .awards :is(th, td) {
-    padding: 0.15em 0.55em;
+    padding: 0.11em 0.55em;
   }
 }

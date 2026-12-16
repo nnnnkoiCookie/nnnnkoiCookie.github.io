@@ -45,12 +45,6 @@ const projects = defineCollection({
     description: z.string(),
     summary: z.string().optional(),
     detailIntro: z.string().optional(),
-    detailLink: z
-      .object({
-        title: z.string().min(1),
-        href: z.url({ protocol: /^https$/ }),
-      })
-      .optional(),
     pubDatetime: contentDate,
     modDatetime: contentDate.optional().nullable(),
     featured: z.boolean().default(false),
@@ -66,6 +60,7 @@ const projects = defineCollection({
     role: z.string().optional(),
     period: z.string().optional(),
     relatedNote: z.string().optional(),
+    relatedNoteLabel: z.string().min(1).optional(),
     includeInCV: z.boolean().default(false),
     highlights: z
       .array(

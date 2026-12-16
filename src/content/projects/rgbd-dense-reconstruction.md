@@ -14,9 +14,8 @@ period: "2025.09 – 2025.11"
 stack: ["C++", "CUDA", "OpenCV", "Eigen", "CMake"]
 order: 180
 includeInCV: true
-detailLink:
-  title: "Windows 编译笔记"
-  href: "https://blog.csdn.net/nnnnkoi/article/details/155109199"
+relatedNote: "orb-slam2-windows-build"
+relatedNoteLabel: "Windows 编译笔记"
 videos:
   - title: "现场跟拍 · 完整版"
     id: "follow"

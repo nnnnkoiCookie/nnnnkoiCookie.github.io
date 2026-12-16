@@ -10,7 +10,6 @@ const {
   description,
   summary,
   detailIntro,
-  detailLink,
   stack,
   status,
   kind,
@@ -23,6 +22,7 @@ const {
   videos,
   highlights,
   relatedNote,
+  relatedNoteLabel,
 } = project.data;
 const href = `/projects/${project.id}/`;
 const label = kind === "课程实践" ? "课程主题" : "技术栈";
@@ -34,9 +34,6 @@ const intro =
       ? summary
       : undefined;
 const links = [
-  ...(variant === "detail" && detailLink
-    ? [{ href: detailLink.href, text: detailLink.title }]
-    : []),
   ...(variant === "detail" ? [] : [{ href, text: "项目详情" }]),
   ...(videos.length && variant !== "detail"
     ? [{ href: href + "#demo", text: "项目演示" }]
@@ -46,7 +43,8 @@ const links = [
     ? [
         {
           href: `/notes/${relatedNote}/`,
-          text: kind === "研究课题" ? "研究笔记" : "相关笔记",
+          text:
+            relatedNoteLabel ?? (kind === "研究课题" ? "研究笔记" : "相关笔记"),
         },
       ]
     : []),

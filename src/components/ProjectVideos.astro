@@ -23,6 +23,8 @@ function toSeconds(time: string) {
               <figure id={id}>
                 <a
                   class="watch"
+                  data-astro-prefetch="false"
+                  data-astro-reload
                   href={src}
                   aria-label={`播放${title}，${duration}`}
                 >
@@ -47,6 +49,8 @@ function toSeconds(time: string) {
                         <a
                           href={src + "#t=" + toSeconds(time)}
                           data-time={toSeconds(time)}
+                          data-astro-prefetch="false"
+                          data-astro-reload
                         >
                           {time}　{label}
                         </a>
@@ -66,16 +70,51 @@ function toSeconds(time: string) {
   // The MP4 links also work without JavaScript. Each group shares one player.
   class ProjectVideos extends HTMLElement {
     connectedCallback() {
-      if (this.querySelector("video")) return;
+      this.addEventListener("click", this.onClick);
+    }
+
+    private onClick(event: MouseEvent) {
+      if (
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.target instanceof Element)
+      )
+        return;
+      const trigger = event.target.closest<HTMLAnchorElement>(
+        "a.watch, a[data-time]"
+      );
+      const link = trigger
+        ?.closest("figure")
+        ?.querySelector<HTMLAnchorElement>("a.watch");
+      if (!trigger || !link) return;
+      event.preventDefault();
+
+      // Astro replaces media elements during navigation. Use the live player at click time.
+      const player = this.querySelector("video") ?? this.createPlayer();
+      this.querySelector("[data-fallback]")?.remove();
+      if (player.src !== link.href || player.error) {
+        player.src = link.href;
+        player.setAttribute("aria-label", link.innerText);
+        this.querySelector("a[aria-current]")?.removeAttribute("aria-current");
+        link.setAttribute("aria-current", "true");
+      }
+      if (trigger.dataset.time !== undefined)
+        player.currentTime = Number(trigger.dataset.time);
+      player.hidden = false;
+      player.focus({ preventScroll: true });
+      player.scrollIntoView({ block: "nearest" });
+      player.play().catch(() => {
+        // Native controls remain available when the browser requires another tap.
+      });
+    }
+
+    private createPlayer() {
       const player = document.createElement("video");
       player.controls = true;
       player.playsInline = true;
       player.preload = "none";
-      player.hidden = true;
-      this.append(player);
-      const fallback = document.createElement("a");
-      fallback.textContent = "无法播放，直接打开 MP4";
-      const links = this.querySelectorAll<HTMLAnchorElement>("a.watch");
       player.addEventListener("play", () => {
         for (const other of document.querySelectorAll<HTMLVideoElement>(
           "project-videos video"
@@ -83,50 +122,21 @@ function toSeconds(time: string) {
           if (other !== player) other.pause();
         }
       });
-      this.addEventListener("click", event => {
-        if (
-          event.ctrlKey ||
-          event.metaKey ||
-          event.altKey ||
-          event.shiftKey ||
-          !(event.target instanceof Element)
-        )
-          return;
-
-        const trigger = event.target.closest<HTMLAnchorElement>(
-          "a.watch, a[data-time]"
-        );
-        const link = trigger
-          ?.closest("figure")
-          ?.querySelector<HTMLAnchorElement>("a.watch");
-        if (!trigger || !link) return;
-        event.preventDefault();
-        fallback.remove();
-        if (player.src !== link.href || player.error) {
-          player.src = link.href;
-          player.setAttribute("aria-label", link.innerText);
-          for (const item of links) item.removeAttribute("aria-current");
-          link.setAttribute("aria-current", "true");
-        }
-        // Before metadata loads, currentTime sets the initial playback position.
-        if (trigger.dataset.time !== undefined)
-          player.currentTime = Number(trigger.dataset.time);
-        player.hidden = false;
-        player.focus({ preventScroll: true });
-        player.scrollIntoView({ block: "nearest" });
-        player.play().catch(() => {
-          // Browsers can require a second tap on their own controls.
-        });
-      });
       player.addEventListener("error", () => {
         player.hidden = true;
         const selected = this.querySelector("a[aria-current]");
-        if (selected) {
-          fallback.href = player.src;
-          selected.after(fallback);
-          selected.removeAttribute("aria-current");
-        }
+        if (!selected) return;
+        const fallback = document.createElement("a");
+        fallback.textContent = "无法播放，直接打开 MP4";
+        fallback.href = player.src;
+        fallback.dataset.fallback = "";
+        fallback.dataset.astroReload = "";
+        fallback.dataset.astroPrefetch = "false";
+        selected.after(fallback);
+        selected.removeAttribute("aria-current");
       });
+      this.append(player);
+      return player;
     }
   }
   if (!customElements.get("project-videos"))

@@ -241,8 +241,11 @@ details[open] > .section-title::before {
 .resume-notes li + li {
   margin-top: 0.62em;
 }
-.resume-notes time,
-.resume-notes li > span:last-child {
+.skill-link {
+  display: inline-block;
+  margin-inline-start: 0.55em;
+}
+.update-date {
   font-size: 0.84em;
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
@@ -448,6 +451,7 @@ details[open] > .section-title::before {
       .identity,
       .print-actions,
       .resume-callout,
+      .skill-link,
       .entry-stack a
     ) {
     display: none;

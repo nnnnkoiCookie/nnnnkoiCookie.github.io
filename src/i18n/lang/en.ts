@@ -11,8 +11,6 @@ export default {
     search: "Search",
   },
   post: {
-    publishedAt: "Published at",
-    updatedAt: "Updated",
     sharePostIntro: "Share this post:",
     sharePostOn: "Share this post on {{platform}}",
     sharePostViaEmail: "Share this post via email",
@@ -49,7 +47,7 @@ export default {
     postsDesc: "All the articles I've posted.",
 
     archivesTitle: "Archives",
-    archivesDesc: "All the articles I've archived.",
+    archivesDesc: "Browse notes by year.",
 
     searchTitle: "Search",
     searchDesc: "Search any article ...",

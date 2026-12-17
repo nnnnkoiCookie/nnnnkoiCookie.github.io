@@ -1,4 +1,5 @@
 import { createMarkdownProcessor } from "@astrojs/markdown-remark";
+import remarkMath from "remark-math";
 import { pathToFileURL } from "node:url";
 import remarkContentLinks, {
   createContentIndex,
@@ -6,7 +7,7 @@ import remarkContentLinks, {
 
 const index = createContentIndex();
 const processor = await createMarkdownProcessor({
-  remarkPlugins: [[remarkContentLinks, { index }]],
+  remarkPlugins: [remarkMath, [remarkContentLinks, { index }]],
 });
 let checked = 0;
 for (const entry of index.entries.filter(entry => entry.published)) {

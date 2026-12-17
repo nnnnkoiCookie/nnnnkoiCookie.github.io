@@ -16,6 +16,8 @@ function walk(dir) {
 walk(dist);
 for (const file of htmlFiles) {
   const html = readFileSync(file, "utf8");
+  if (html.includes('class="katex-error"'))
+    errors.push(`${file}: invalid math expression`);
   const pathname =
     "/" +
     path

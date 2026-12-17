@@ -68,10 +68,10 @@ export const skills = [
     title: "图形学与实时渲染",
     description:
       "使用光线投射渲染隐式表面，使用 Marching Cubes 提取三角网格。在 GAMES202 课程框架中使用 WebGL 和 GLSL 实现 Shadow Mapping、PCF 与 PCSS。",
-    link: {
-      href: "/notes/games202-hw1-shadows/#渲染效果",
-      text: "阴影效果对比",
-    },
+    links: [
+      { href: "/notes/graphics-fundamentals/", text: "图形学基础" },
+      { href: "/notes/games202-hw1-shadows/#渲染效果", text: "阴影效果对比" },
+    ],
   },
   {
     title: "英语能力",
@@ -107,4 +107,4 @@ export const campusExperiences = [
 
 export const volunteerTotal = "679 小时，获评校十佳志愿者。";
 
-export const updates: { date: string; text: string; href?: string }[] = [];
+export const updates: { date?: string; text: string; href?: string }[] = [];

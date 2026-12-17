@@ -9,8 +9,6 @@ export interface UIStrings {
     search: string;
   };
   post: {
-    publishedAt: string;
-    updatedAt: string;
     sharePostIntro: string;
     sharePostOn: string;
     sharePostViaEmail: string;

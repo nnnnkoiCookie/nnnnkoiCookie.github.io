@@ -12,7 +12,7 @@ import { getProjects } from "@/utils/getProjects";
 import { getCollection } from "astro:content";
 import { getSortedPosts } from "@/utils/getSortedPosts";
 import { getPostUrl } from "@/utils/getPostPaths";
-import { formatContentDate } from "@/utils/content-date.mjs";
+import config from "@/config";
 import ResumeSection from "./ResumeSection.astro";
 import ProjectCard from "./ProjectCard.astro";
 
@@ -28,7 +28,7 @@ const notes = printable
         (a, b) =>
           Number(Boolean(b.data.featured)) - Number(Boolean(a.data.featured))
       )
-      .slice(0, 4);
+      .slice(0, config.posts.perIndex);
 ---
 
 {
@@ -92,7 +92,11 @@ const notes = printable
         {skills.map(item => (
           <li>
             <strong>{item.title}</strong>　{item.description}
-            {item.link && <a href={item.link.href}>{item.link.text}</a>}
+            {item.links?.map(link => (
+              <a class="skill-link" href={link.href}>
+                {link.text}
+              </a>
+            ))}
           </li>
         ))}
       </ul>
@@ -132,9 +136,6 @@ const notes = printable
             <a href={getPostUrl(note.id, note.filePath, Astro.currentLocale)}>
               {note.data.title}
             </a>
-            <time datetime={note.data.pubDatetime.toISOString()}>
-              {formatContentDate(note.data.pubDatetime)}
-            </time>
           </li>
         ))}
       </ul>
@@ -155,7 +156,7 @@ const notes = printable
             ) : (
               <span>{item.text}</span>
             )}
-            <span>{item.date}</span>
+            {item.date && <span class="update-date">{item.date}</span>}
           </li>
         ))}
       </ul>

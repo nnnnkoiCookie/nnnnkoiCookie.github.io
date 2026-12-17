@@ -11,8 +11,6 @@ export default {
     search: "搜索",
   },
   post: {
-    publishedAt: "发布于",
-    updatedAt: "更新于",
     sharePostIntro: "分享这篇笔记：",
     sharePostOn: "分享到 {{platform}}",
     sharePostViaEmail: "通过邮件分享",
@@ -46,7 +44,7 @@ export default {
     postsTitle: "学习笔记",
     postsDesc: "记录学习过程、技术实践与问题复盘。",
     archivesTitle: "归档",
-    archivesDesc: "按时间浏览全部学习笔记。",
+    archivesDesc: "按年份浏览学习笔记。",
     searchTitle: "搜索",
     searchDesc: "搜索公开的学习笔记与项目详情。",
   },

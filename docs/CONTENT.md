@@ -24,7 +24,7 @@ src/content/notes/astro/content-collections.md
 
 日期可以使用带引号的 ISO 时间，例如 `"2026-12-15T00:00:00+08:00"`。`modDatetime` 只在确有更新时填写。复制模板后先替换所有日期占位符。
 
-文件名与目录生成 URL，支持中文，但推荐稳定的小写英文短横线命名。不支持 frontmatter `slug`。首页优先显示 `featured: true` 的笔记，同组按更新时间排序。
+文件名与目录生成 URL，支持中文，但推荐稳定的小写英文短横线命名。不支持 frontmatter `slug`。首页优先显示 `featured: true` 的笔记，同组按更新时间排序。笔记的发布日期用于控制发布、归档和 RSS，更新日期用于排序和 RSS。正文和列表不显示具体日期，归档仅显示年份。
 
 ## 项目
 

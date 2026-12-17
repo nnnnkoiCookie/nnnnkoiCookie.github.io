@@ -1,5 +1,5 @@
 ---
-title: "Windows环境下编译ORB-SLAM2"
+title: "Windows 环境下编译 ORB-SLAM2"
 description: "学习过程中需要在windows操作系统下编译ORB-SLAM2程序，记录在windows下部署ORB-SLAM2程序的步骤流程以及遇到的问题。"
 pubDatetime: "2025-11-24T14:08:53+08:00"
 featured: false

@@ -5,6 +5,7 @@ import {
   skills,
   awards,
   campusExperiences,
+  volunteerTotal,
   updates,
 } from "@/data/profile";
 import { getProjects } from "@/utils/getProjects";
@@ -91,6 +92,7 @@ const notes = printable
         {skills.map(item => (
           <li>
             <strong>{item.title}</strong>　{item.description}
+            {item.link && <a href={item.link.href}>{item.link.text}</a>}
           </li>
         ))}
       </ul>
@@ -112,8 +114,8 @@ const notes = printable
           {awards.map(item => (
             <tr>
               <td>{item.category}</td>
-              <td>{item.name}</td>
-              <td>{item.result}</td>
+              <td colspan={item.result ? undefined : 2}>{item.name}</td>
+              {item.result && <td>{item.result}</td>}
             </tr>
           ))}
         </tbody>
@@ -162,7 +164,7 @@ const notes = printable
 }
 {
   campusExperiences.length > 0 && (
-    <ResumeSection id="campus-life" title="校园经历和志愿服务经历">
+    <ResumeSection id="campus-life" title="校园经历与志愿服务">
       {campusExperiences.map(item => (
         <div class="entry">
           <div class="entry-heading">
@@ -172,6 +174,9 @@ const notes = printable
           <p>{item.description}</p>
         </div>
       ))}
+      <p class="volunteer-total">
+        <strong>累计志愿服务</strong>　{volunteerTotal}
+      </p>
     </ResumeSection>
   )
 }

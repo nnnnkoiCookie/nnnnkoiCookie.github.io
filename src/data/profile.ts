@@ -1,9 +1,11 @@
 /** Public information shared by the homepage and online CV. */
+export const interests = ["三维重建、图形算法", "实时渲染与游戏引擎开发"];
+
 export const profile = {
   name: "胡晓伟",
   englishName: "Hu Xiaowei",
   headline: "计算机科学与技术硕士在读",
-  target: "游戏引擎开发、实时渲染、图形算法",
+  target: interests.join("、"),
   intro:
     "胡晓伟，浙江理工大学计算机科学与技术硕士研究生，在浙江大学计算机辅助设计与图形系统全国重点实验室实习。研究大场景 3DGS 重建，使用 C++ 和 CUDA 开发 RGB-D 实时稠密重建系统。",
   github: "https://github.com/nnnnkoiCookie",
@@ -47,7 +49,7 @@ export const internships = [
     organization: "浙江大学计算机辅助设计与图形系统全国重点实验室（CAD&CG）",
     period: "2025.07 – 至今",
     description:
-      "参与室内 RGB-D 实时重建与室外大场景 3DGS 研究，关注 GPU 上的场景表示、表面渲染与几何质量。",
+      "负责室内 RGB-D 实时稠密重建系统的开发与集成，开展大场景 3DGS 分块重建研究，主要涉及分块视图筛选、训练掩膜生成及局部高斯模型合并。",
   },
 ];
 
@@ -55,24 +57,26 @@ export const skills = [
   {
     title: "编程与开发",
     description:
-      "使用 C++、CUDA、CMake 开发重建系统，熟悉 Linux、Git 和 MSVC 构建流程。",
+      "使用 C++、CUDA 和 Python 开发三维重建程序，使用 CMake 与 MSVC 构建 Windows 工程，熟悉 Linux、Git。",
   },
   {
-    title: "图形与几何",
+    title: "三维重建",
     description:
-      "使用稀疏体素、TSDF 融合、光线投射和 Marching Cubes 网格提取。",
+      "使用 OpenCV、Eigen 处理图像配准与相机位姿变换，基于体素哈希与 TSDF 实现 RGB-D 稠密建图，具备大场景 3DGS 分块训练及模型合并经验。",
   },
   {
-    title: "三维视觉",
+    title: "图形学与实时渲染",
     description:
-      "使用 OpenCV、Eigen 处理投影、图像对齐和位姿变换，集成过 ORB-SLAM2。",
+      "使用光线投射渲染隐式表面，使用 Marching Cubes 提取三角网格。在 GAMES202 课程框架中使用 WebGL 和 GLSL 实现 Shadow Mapping、PCF 与 PCSS。",
+    link: {
+      href: "/notes/games202-hw1-shadows/#渲染效果",
+      text: "阴影效果对比",
+    },
   },
   {
-    title: "实时渲染",
-    description:
-      "正在学习 GAMES202《高质量实时渲染》，关注实时阴影、全局光照、基于物理的着色与降噪。",
+    title: "英语能力",
+    description: "CET-4 563 分，CET-6 437 分。",
   },
-  { title: "英语能力", description: "CET-4 563 分，CET-6 437 分。" },
 ];
 
 export const awards = [
@@ -81,30 +85,26 @@ export const awards = [
   {
     category: "奖学金",
     name: "浙江省“尚德学子”奖学金、校一等奖学金、社会活动奖学金",
-    result: "获奖",
   },
   { category: "科研项目", name: "浙江省新苗人才项目", result: "已结题" },
   { category: "知识产权", name: "软件著作权", result: "3 项" },
-  { category: "知识产权", name: "专利申请 1 项", result: "实质审查中" },
-  {
-    category: "校园荣誉",
-    name: "三好学生、优秀学生干部、十佳志愿者",
-    result: "校级",
-  },
+  { category: "知识产权", name: "专利申请", result: "1 项，实质审查中" },
 ];
 
 export const campusExperiences = [
   {
     title: "本科班长",
     period: "2021.09 – 2025.06",
-    description: "多次获评校优秀学生干部，所在班级获校级“优良学风班级”称号。",
+    description:
+      "获评校三好学生，多次获评校优秀学生干部。所在班级获校级“优良学风班级”称号。",
   },
   {
-    title: "杭州亚（残）运会志愿服务",
+    title: "杭州亚运会、亚残运会志愿服务",
     period: "2023.10 – 2024.05",
-    description:
-      "担任火炬手，负责校内近 1,800 名志愿者的服装与物资调配。累计志愿服务 679 小时，获评校十佳志愿者。",
+    description: "担任火炬手，负责校内近 1,800 名志愿者的服装及物资调配。",
   },
 ];
+
+export const volunteerTotal = "679 小时，获评校十佳志愿者。";
 
 export const updates: { date: string; text: string; href?: string }[] = [];

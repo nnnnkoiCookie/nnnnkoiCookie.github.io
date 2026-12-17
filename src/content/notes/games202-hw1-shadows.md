@@ -1,5 +1,5 @@
 ---
-title: "GAMES202｜Homework 1：实时阴影的实现与效果对比"
+title: "GAMES202 作业 1｜实时阴影的实现与对比"
 description: "在 WebGL 中实现 Shadow Mapping、PCF 和 PCSS。从脚边到影子末端，观察深度比较、采样范围和遮挡距离怎样影响阴影边缘。"
 pubDatetime: "2026-12-16T16:00:00+08:00"
 featured: true

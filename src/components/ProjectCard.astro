@@ -21,28 +21,39 @@ const {
   demo,
   videos,
   highlights,
+  benchmark,
   relatedNote,
+  relatedNoteAnchor,
   relatedNoteLabel,
 } = project.data;
 const href = `/projects/${project.id}/`;
 const label = kind === "课程实践" ? "课程主题" : "技术栈";
 const Heading = variant === "detail" ? "h1" : "h3";
+const TitleTag = variant === "detail" ? "span" : "a";
 const intro =
   variant === "detail"
     ? detailIntro
     : variant === "summary"
       ? summary
       : undefined;
+const noteAnchor = relatedNoteAnchor ? "#" + relatedNoteAnchor : "";
+const shortcuts = videos.flatMap(video =>
+  video.id && video.shortcut
+    ? [{ href: href + "#" + video.id, text: video.shortcut }]
+    : []
+);
 const links = [
   ...(variant === "detail" ? [] : [{ href, text: "项目详情" }]),
-  ...(videos.length && variant !== "detail"
-    ? [{ href: href + "#demo", text: "项目演示" }]
-    : []),
+  ...(shortcuts.length && variant !== "detail"
+    ? shortcuts
+    : videos.length
+      ? [{ href: href + "#demo", text: "项目演示" }]
+      : []),
   ...(demo ? [{ href: demo, text: "外部演示" }] : []),
   ...(relatedNote
     ? [
         {
-          href: `/notes/${relatedNote}/`,
+          href: `/notes/${relatedNote}/${noteAnchor}`,
           text:
             relatedNoteLabel ?? (kind === "研究课题" ? "研究笔记" : "相关笔记"),
         },
@@ -81,22 +92,32 @@ const links = [
   <div>
     <div class="entry-heading">
       <Heading>
-        {
-          variant === "detail" ? (
+        <TitleTag
+          {...variant === "detail" ? {} : { class: "entry-title", href }}
+        >
+          {
             title
-          ) : (
-            <a class="entry-title" href={href}>
-              {title}
-            </a>
-          )
-        }
+              .split(/(\b\w+(?:-\w+)+\b)/)
+              .map((part, index) =>
+                index % 2 ? <span class="whitespace-nowrap">{part}</span> : part
+              )
+          }
+        </TitleTag>
         <span class="role"><span>{role || kind}</span></span>
       </Heading>
       <span class="entry-time">{period || status}</span>
     </div>
     <p>
-      {variant === "cv" && <strong class="entry-label">项目背景</strong>}
+      {variant === "cv" && <strong class="entry-label">项目概述</strong>}
       {intro ?? description}
+      {
+        benchmark && (
+          <>
+            在 {benchmark.platform} 上，全流程处理帧率约为{" "}
+            <strong>{benchmark.fps} FPS</strong>。
+          </>
+        )
+      }
     </p>
     {
       variant === "cv" && highlights.length > 0 && (

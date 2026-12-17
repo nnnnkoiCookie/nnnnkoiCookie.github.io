@@ -1,5 +1,5 @@
 ---
-import { profile, education } from "@/data/profile";
+import { profile, education, interests } from "@/data/profile";
 import Github from "@/assets/icons/socials/github.svg";
 import Mail from "@/assets/icons/socials/mail.svg";
 import FileIcon from "@/assets/icons/IconResume.svg";
@@ -22,7 +22,9 @@ const school = education[0]?.school;
   <div class="identity-info">
     <p class="person-name">{profile.name}</p>
     <p class="headline">{profile.headline}</p>
-    <p class="sidebar-target">{profile.target}</p>
+    <p class="sidebar-target">
+      {interests.map(line => <span class="block">{line}</span>)}
+    </p>
     <ul class="profile-links">
       {
         school && (

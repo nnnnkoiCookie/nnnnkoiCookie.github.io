@@ -60,7 +60,11 @@ const projects = defineCollection({
     role: z.string().optional(),
     period: z.string().optional(),
     relatedNote: z.string().optional(),
+    relatedNoteAnchor: z.string().min(1).optional(),
     relatedNoteLabel: z.string().min(1).optional(),
+    benchmark: z
+      .object({ platform: z.string().min(1), fps: z.number().positive() })
+      .optional(),
     includeInCV: z.boolean().default(false),
     highlights: z
       .array(
@@ -82,6 +86,7 @@ const projects = defineCollection({
             .regex(/^[a-z][a-z0-9-]*$/)
             .optional(),
           group: z.string().min(1).optional(),
+          shortcut: z.string().min(1).optional(),
         })
       )
       .default([]),

@@ -12,25 +12,20 @@ import { profile } from "@/data/profile";
     <h1 id="intro-title">{profile.englishName}</h1>
     <p>
       我是<strong>{profile.name}</strong
-      >，浙江理工大学计算机科学与技术专业硕士研究生，目前在浙江大学计算机辅助设计与图形系统全国重点实验室（CAD&CG）实习。
+      >，浙江理工大学计算机科学与技术专业硕士研究生，现于浙江大学计算机辅助设计与图形系统全国重点实验室（CAD&CG）实习。
     </p>
     <p>
-      我研究<a href="/projects/large-scene-3dgs/"
-        >大场景三维高斯泼溅（3DGS）分块重建</a
-      >。以校园为例，我关注如何在有限显存下为各个区域选择合适的航拍视角，保留屋顶和建筑立面的细节。
-    </p>
-    <p>
-      此前，我用 C++ 和 CUDA 开发了 <a
+      研究方向为三维重建与计算机图形学。硕士课题为<a
+        href="/projects/large-scene-3dgs/">大场景 3DGS 分块重建</a
+      >，主要研究训练视图筛选、分块训练与模型合并。此前使用 C++ 和 CUDA 开发了 <a
         href="/projects/rgbd-dense-reconstruction/">RGB-D 实时稠密重建系统</a
-      >，边采集深度图边预览三维表面，完成了约 1,000 m² 的室内重建。目前正在学习 <a
-        href="/projects/games202/">GAMES202《高质量实时渲染》</a
-      >。
+      >，完成千平方米级室内场景重建。
     </p>
     <p>
-      我希望从事<strong>{profile.target}</strong>相关的工作。{
-        profile.availability
-      }
+      在 <a href="/projects/games202/">GAMES202《高质量实时渲染》</a
+      >课程实践中，基于 WebGL 和 GLSL 实现了 Shadow Mapping、PCF 和 PCSS。
     </p>
+    <p><strong>求职意向</strong> {profile.target}{profile.availability}</p>
     <div class="resume-callout">
       <a href="/cv/">查看完整简历</a>
       {profile.resumeUrl && <a href={profile.resumeUrl}>下载 PDF</a>}

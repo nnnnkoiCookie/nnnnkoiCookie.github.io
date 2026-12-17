@@ -31,6 +31,7 @@
 .resume-content a:hover,
 .print-actions button:hover,
 .intro p a,
+.resume-points a,
 .entry-stack a,
 .resume-callout a {
   text-decoration: underline;
@@ -264,8 +265,11 @@ details[open] > .section-title::before {
 .awards :is(th, td):first-child {
   width: 18%;
 }
-.awards :is(th, td):last-child {
+.awards :is(th, td):last-child:not([colspan]) {
   width: 21%;
+}
+.volunteer-total {
+  margin-top: 0.65em;
 }
 .contact-line {
   margin-top: 2em;
@@ -406,7 +410,7 @@ details[open] > .section-title::before {
   .awards :is(th, td):first-child {
     width: 24%;
   }
-  .awards :is(th, td):last-child {
+  .awards :is(th, td):last-child:not([colspan]) {
     width: 27%;
   }
   .section-title {

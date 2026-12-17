@@ -1,87 +1,151 @@
 ---
-import IconArrowLeft from "@/assets/icons/IconArrowLeft.svg";
 import IconArrowNarrowUp from "@/assets/icons/IconArrowNarrowUp.svg";
 import { useTranslations } from "@/i18n";
 
 const t = useTranslations(Astro.currentLocale);
 ---
 
-<div
-  id="btt-btn-container"
-  class:list={[
-    "fixed inset-e-4 bottom-8 z-50",
-    "md:sticky md:inset-e-auto md:float-end md:me-1",
-    "translate-y-14 opacity-0 transition duration-500",
-  ]}
+<button
+  type="button"
+  data-button="back-to-top"
+  data-pagefind-ignore
+  aria-label={t.post.backToTop}
+  hidden
 >
-  <button
-    data-button="back-to-top"
-    class:list={[
-      "group bg-background relative px-2 py-1",
-      "size-14 rounded-full shadow-xl",
-      "md:h-8 md:w-fit md:rounded-md md:shadow-none md:focus-visible:rounded-none",
-      "md:bg-background/35 md:bg-clip-padding md:backdrop-blur-lg",
-    ]}
-  >
-    <span
-      id="progress-indicator"
-      class="absolute inset-0 -z-10 block size-14 scale-110 rounded-full bg-transparent md:hidden md:h-8 md:rounded-md"
-    ></span>
-    <IconArrowLeft class="inline-block rotate-90 md:hidden" />
-    <span class="group-hover:text-accent sr-only text-sm md:not-sr-only">
-      <IconArrowNarrowUp class="inline-block size-4" />
-      {t.post.backToTop}
-    </span>
-  </button>
-</div>
+  <svg class="reading-ring" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <circle cx="24" cy="24" r="22" stroke="var(--border)"></circle>
+    <circle
+      class="progress"
+      cx="24"
+      cy="24"
+      r="22"
+      stroke="currentColor"
+      pathLength="100"
+      stroke-dasharray="100"
+      stroke-dashoffset="100"
+      stroke-linecap="round"
+      transform="rotate(-90 24 24)"></circle>
+  </svg>
+  <IconArrowNarrowUp aria-hidden="true" />
+</button>
 
-<script is:inline data-astro-rerun>
-  function backToTop() {
-    const rootElement = document.documentElement;
-    const btnContainer = document.querySelector("#btt-btn-container");
-    const backToTopBtn = document.querySelector("[data-button='back-to-top']");
-    const progressIndicator = document.querySelector("#progress-indicator");
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const button = document.querySelector<HTMLButtonElement>(
+      '[data-button="back-to-top"]'
+    );
+    const ring = button?.querySelector<SVGCircleElement>(".progress");
+    const article = document.getElementById("article");
+    if (!button || !ring || !article) return;
 
-    if (!rootElement || !btnContainer || !backToTopBtn || !progressIndicator)
-      return;
+    const footer = document.querySelector("footer.site-footer");
+    const label = button.getAttribute("aria-label");
+    const events = new AbortController();
+    const { signal } = events;
+    let frame = 0;
 
-    backToTopBtn.addEventListener("click", () => {
-      document.body.scrollTop = 0;
-      document.documentElement.scrollTop = 0;
-    });
+    const update = () => {
+      frame = 0;
+      const top = Math.max(0, window.scrollY);
+      // Finish at the end of the text, before tags, navigation and footer.
+      const distance =
+        article.getBoundingClientRect().bottom + top - window.innerHeight;
+      const ratio = distance > 0 ? Math.min(1, top / distance) : 1;
+      const footerTop =
+        footer?.getBoundingClientRect().top ?? window.innerHeight;
+      const offset = Math.max(0, window.innerHeight - footerTop);
+      button.style.setProperty("--footer-offset", `${offset}px`);
+      button.hidden = top < Math.min(240, window.innerHeight / 3);
+      ring.setAttribute("stroke-dashoffset", String(100 * (1 - ratio)));
+      button.title = `${label} · ${Math.floor(ratio * 100)}%`;
+    };
 
-    let lastVisible = null;
-    function handleScroll() {
-      const scrollTotal = rootElement.scrollHeight - rootElement.clientHeight;
-      const scrollTop = rootElement.scrollTop;
-      const scrollPercent = Math.floor((scrollTop / scrollTotal) * 100);
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(article);
+    if (footer) observer.observe(footer);
+    window.addEventListener("scroll", schedule, { passive: true, signal });
+    window.addEventListener("resize", schedule, { signal });
+    button.addEventListener(
+      "click",
+      () => {
+        if (location.hash)
+          history.replaceState(
+            history.state,
+            "",
+            location.pathname + location.search
+          );
+        document
+          .querySelector<HTMLElement>("#main-content h1")
+          ?.focus({ preventScroll: true });
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
+      },
+      { signal }
+    );
+    update();
 
-      progressIndicator.style.setProperty(
-        "background-image",
-        `conic-gradient(var(--accent), var(--accent) ${scrollPercent}%, transparent ${scrollPercent}%)`
-      );
-
-      const isVisible = scrollTop / scrollTotal > 0.3;
-
-      if (isVisible !== lastVisible) {
-        btnContainer.classList.toggle("opacity-100", isVisible);
-        btnContainer.classList.toggle("translate-y-0", isVisible);
-        btnContainer.classList.toggle("opacity-0", !isVisible);
-        btnContainer.classList.toggle("translate-y-14", !isVisible);
-        lastVisible = isVisible;
-      }
-    }
-
-    let ticking = false;
-    document.addEventListener("scroll", () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          handleScroll();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    });
-  }
-  backToTop();
+    document.addEventListener(
+      "astro:before-swap",
+      () => {
+        events.abort();
+        observer.disconnect();
+        cancelAnimationFrame(frame);
+      },
+      { once: true }
+    );
+  });
 </script>
+
+<style>
+  button {
+    position: fixed;
+    z-index: 20;
+    inset-inline-end: max(1.5rem, env(safe-area-inset-right));
+    bottom: calc(
+      2.5rem + env(safe-area-inset-bottom) + var(--footer-offset, 0px)
+    );
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    color: var(--accent);
+    background: var(--background);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 14%);
+    transition: transform 160ms ease;
+  }
+  button:not([hidden]) {
+    display: grid;
+    place-items: center;
+  }
+  .reading-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke-width: 2.5;
+  }
+  @media (hover: hover) {
+    button:hover {
+      transform: translateY(-2px);
+    }
+  }
+  @media (max-width: 56rem) {
+    button {
+      width: 2.75rem;
+      height: 2.75rem;
+      inset-inline-end: max(0.5rem, env(safe-area-inset-right));
+      bottom: calc(
+        1.25rem + env(safe-area-inset-bottom) + var(--footer-offset, 0px)
+      );
+    }
+  }
+  @media print {
+    button:not([hidden]) {
+      display: none;
+    }
+  }
+</style>

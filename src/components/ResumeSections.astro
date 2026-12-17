@@ -118,7 +118,19 @@ const notes = printable
             <tr>
               <td>{item.category}</td>
               <td colspan={item.result ? undefined : 2}>{item.name}</td>
-              {item.result && <td>{item.result}</td>}
+              {item.result && (
+                <td>
+                  {Array.isArray(item.result) ? (
+                    <span class="inline-flex flex-wrap gap-x-3">
+                      {item.result.map(status => (
+                        <span class="whitespace-nowrap">{status}</span>
+                      ))}
+                    </span>
+                  ) : (
+                    item.result
+                  )}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

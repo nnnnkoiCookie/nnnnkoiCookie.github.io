@@ -32,7 +32,7 @@
 .print-actions button:hover,
 .intro p a,
 .resume-points a,
-.entry-stack a,
+.entry-links a,
 .resume-callout a {
   text-decoration: underline;
 }
@@ -204,19 +204,18 @@ details[open] > .section-title::before {
 .entry-label {
   margin-inline-end: 0.65em;
 }
-.entry-stack {
+.entry-stack,
+.entry-links {
   margin-top: 0.52em;
   font-size: 0.95em;
 }
-.entry-stack a {
-  white-space: nowrap;
-  display: inline-block;
+.entry-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32em 1.2em;
 }
-.entry-stack > * + a::before {
-  display: inline-block;
-  content: "·";
-  margin-inline: 0.52em;
-  color: var(--muted-foreground);
+.entry-links a {
+  white-space: nowrap;
 }
 .resume-points {
   padding-inline-start: 1.65em;
@@ -312,6 +311,40 @@ details[open] > .section-title::before {
   border-bottom: 1px solid var(--border);
   padding-bottom: 0.34em;
 }
+.profile-article .camera-pair {
+  max-width: 35rem;
+  margin: 1.35em auto;
+}
+.profile-article .camera-pair img {
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.profile-article .camera-pair figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15em 0.8em;
+  margin-top: 0.6em;
+  font-size: 0.85em;
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.profile-article .note-index ul {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.profile-article:has(.note-index) table {
+  line-height: 1.6;
+  font-size: 0.94em;
+}
+.profile-article:has(.note-index) table :is(th, td):first-child {
+  width: 21%;
+}
+@media (max-width: 40rem) {
+  .profile-article .note-index ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .profile-article p {
   margin-block: 1em;
 }
@@ -375,9 +408,6 @@ details[open] > .section-title::before {
   }
   .cv-target {
     font-size: 0.98em;
-  }
-  .cv-target span {
-    display: block;
   }
   .entry-heading {
     display: block;
@@ -452,7 +482,7 @@ details[open] > .section-title::before {
       .print-actions,
       .resume-callout,
       .skill-link,
-      .entry-stack a
+      .entry-links
     ) {
     display: none;
   }

@@ -78,15 +78,14 @@ export const skills = [
 ];
 
 export const awards = [
+  { category: "荣誉称号", name: "浙江省优秀毕业生（本科）", result: "省级" },
   { category: "学科竞赛", name: "“挑战杯”", result: "省级银奖" },
   { category: "奖学金", name: "浙江省政府奖学金", result: "获奖 2 次" },
-  {
-    category: "奖学金",
-    name: "浙江省“尚德学子”奖学金、校一等奖学金、社会活动奖学金",
-  },
+  { category: "奖学金", name: "浙江省“尚德学子”奖学金", result: "省级" },
+  { category: "奖学金", name: "校一等奖学金", result: "获奖 3 次" },
   { category: "科研项目", name: "浙江省新苗人才项目", result: "已结题" },
   { category: "知识产权", name: "软件著作权", result: "3 项" },
-  { category: "知识产权", name: "专利申请", result: "1 项，实质审查中" },
+  { category: "知识产权", name: "专利", result: ["1 项实审中", "1 项在投"] },
 ];
 
 export const campusExperiences = [

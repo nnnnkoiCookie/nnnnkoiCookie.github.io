@@ -46,7 +46,7 @@ const links = [
   ...(variant === "detail" ? [] : [{ href, text: "项目详情" }]),
   ...(shortcuts.length && variant !== "detail"
     ? shortcuts
-    : videos.length
+    : videos.length && (variant !== "detail" || videos.length > 1)
       ? [{ href: href + "#demo", text: "项目演示" }]
       : []),
   ...(demo ? [{ href: demo, text: "外部演示" }] : []),
@@ -138,14 +138,21 @@ const links = [
       )
     }
     {
-      (stack.length > 0 || links.length > 0) && (
+      stack.length > 0 && (
         <p class="entry-stack">
-          {stack.length > 0 && (
-            <span>
-              <strong class="entry-label">{label}</strong>
-              {stack.join("、")}
+          <strong class="entry-label">{label}</strong>
+          {stack.map((tech, i) => (
+            <span class="whitespace-nowrap">
+              {tech}
+              {i < stack.length - 1 && "、"}
             </span>
-          )}
+          ))}
+        </p>
+      )
+    }
+    {
+      links.length > 0 && (
+        <p class="entry-links">
           {links.map(link => (
             <a href={link.href} aria-label={`${title} · ${link.text}`}>
               {link.text}

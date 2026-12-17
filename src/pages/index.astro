@@ -17,7 +17,7 @@ import { profile } from "@/data/profile";
     <p>
       研究方向为三维重建与计算机图形学。硕士课题为<a
         href="/projects/large-scene-3dgs/">大场景 3DGS 分块重建</a
-      >，主要研究训练视图筛选、分块训练与模型合并。此前使用 C++ 和 CUDA 开发了 <a
+      >，基于无人机航拍影像完成浙江大学西区三维重建。此前使用 C++ 和 CUDA 开发了 <a
         href="/projects/rgbd-dense-reconstruction/">RGB-D 实时稠密重建系统</a
       >，完成千平方米级室内场景重建。
     </p>
@@ -25,7 +25,7 @@ import { profile } from "@/data/profile";
       在 <a href="/projects/games202/">GAMES202《高质量实时渲染》</a
       >课程实践中，基于 WebGL 和 GLSL 实现了 Shadow Mapping、PCF 和 PCSS。
     </p>
-    <p><strong>求职意向</strong> {profile.target}{profile.availability}</p>
+    <p>{profile.target}{profile.availability}</p>
     <div class="resume-callout">
       <a href="/cv/">查看完整简历</a>
       {profile.resumeUrl && <a href={profile.resumeUrl}>下载 PDF</a>}

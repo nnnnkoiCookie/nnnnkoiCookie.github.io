@@ -53,7 +53,7 @@ src/content/notes/astro/content-collections.md
 
 ## 项目演示视频
 
-大场景和室内重建分别对应 `src/content/projects/large-scene-3dgs.md` 和 `src/content/projects/rgbd-dense-reconstruction.md`。在项目文件顶部的 `videos` 数组里按展示顺序维护片名、文件路径和时长，示例见 `templates/project.md`。演示列表只显示片名，时长供屏幕阅读器使用。上传前移除音轨，将无声 MP4 放在 `public/videos/`，用小写英文、数字和连字符命名。首页和简历的“项目演示”会跳到项目页的播放器，点击片名才加载视频。若只有外部观看地址，可填写 `demo`。没有视频时省略这些字段。
+大场景和室内重建分别对应 `src/content/projects/large-scene-3dgs.md` 和 `src/content/projects/rgbd-dense-reconstruction.md`。在项目文件顶部的 `videos` 数组里按展示顺序维护片名、文件路径和时长，示例见 `templates/project.md`。演示列表只显示片名，时长供屏幕阅读器使用。上传前移除音轨，将无声 MP4 放在 `public/videos/`，用小写英文、数字和连字符命名。首页和简历的演示链接跳转到项目页。单个视频直接显示播放器，默认静音并由读者手动播放。多个视频按组展示，点击片名后加载。若只有外部观看地址，可填写 `demo`。没有视频时省略这些字段。
 
 按 `videos` 中的 `group` 归组，同组视频按填写顺序显示。省略分组时直接显示视频。可用 `id` 设置视频锚点。参考 RGB-D 项目文件。`detailIntro` 仅用于项目详情页，简历仍读取 `description` 和 `highlights`。
 

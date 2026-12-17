@@ -28,47 +28,73 @@ tags: ["计算机图形学", "坐标变换", "光栅化", "实时渲染"]
 
 **图形渲染管线（Graphics Pipeline）**
 
-1. 顶点着色器（Vertex Shader）中进行 MVP 变换，得到顶点的裁剪坐标。
-2. 图元装配、裁剪、透视除法、视口变换。
-3. 光栅化，判断三角形覆盖的采样点，计算深度及对应的插值属性。
-4. 片元着色器（Fragment Shader）中根据 UV、法线等进行纹理采样、光照计算。
-5. 深度测试、混合，更新帧缓冲（Framebuffer）。
+以绘制三角形为例，输入为顶点属性和顶点索引。顶点属性包括位置、法线、纹理坐标等。
 
-![从顶点数据到帧缓冲的图形渲染管线](./assets/graphics-fundamentals/pipeline.png)
+1. **顶点处理**　顶点着色器（Vertex Shader）进行 MVP 变换，输出裁剪坐标及待插值的属性。
+2. **图元装配与裁剪**　按索引将顶点组成三角形，在裁剪空间内裁剪。对保留的顶点进行透视除法和视口变换，得到窗口坐标。
+3. **光栅化**　判断三角形覆盖哪些采样点，计算深度，对纹理坐标、法线等属性进行插值。
+4. **片元着色**　片元着色器（Fragment Shader）根据插值后的属性进行纹理采样、光照计算，输出颜色等数据。
+5. **逐样本操作**　按设置进行模板测试、深度测试及颜色混合，更新帧缓冲（Framebuffer）。
+
+同一像素位置可以产生多个片元。两个不透明三角形相互遮挡时，最终显示的颜色还取决于深度测试的结果。满足提前深度测试的条件时，部分片元可在着色前剔除。
 
 用列向量表示坐标，变换矩阵左乘。按 OpenGL 常用的右手视图坐标系，摄像机位于原点，朝向 −Z，Y 轴向上。NDC 的深度范围取 [−1, 1]，窗口深度范围取 [0, 1]。
 
 ## 1、齐次坐标（Homogeneous Coordinates）
 
-旋转、缩放可以用 3 × 3 矩阵表示。但任意 3 × 3 矩阵乘零向量，结果仍为零向量，无法将原点平移到其他位置。三维坐标增加一维后，平移、旋转和缩放即可统一用 4 × 4 矩阵表示。
+二维平面内，点 $(x,y)$ 平移后为 $(x+t_x,y+t_y)$。任意 $2\times 2$ 矩阵乘零向量，结果仍为零向量，无法将原点平移到其他位置。
 
-设 A 为旋转、缩放等变换对应的 3 × 3 矩阵，t 为平移向量。
+增加一维，令 $w=1$，可将平移写成矩阵乘法。
 
 $$
-\begin{bmatrix}A&t\\0^T&1\end{bmatrix}
-\begin{bmatrix}p\\w\end{bmatrix}
+\begin{bmatrix}
+1&0&t_x\\
+0&1&t_y\\
+0&0&1
+\end{bmatrix}
+\begin{bmatrix}x\\y\\1\end{bmatrix}
 =
-\begin{bmatrix}Ap+wt\\w\end{bmatrix}
+\begin{bmatrix}x+t_x\\y+t_y\\1\end{bmatrix}
 $$
 
-a. **点**　一般取 w = 1，变换结果为 Ap + t。<br>
-b. **方向向量**　w = 0，变换结果为 Ap，平移部分不起作用。
+同理，三维空间中可用 $4\times 4$ 矩阵统一表示旋转、缩放、切变和平移。设 $A$ 为变换的线性部分，$\mathbf t$ 为平移向量，则
 
-![在二维坐标中增加一维，用矩阵乘法表示平移](./assets/graphics-fundamentals/homogeneous-translation.png)
+$$
+\begin{bmatrix}A&\mathbf t\\\mathbf 0^T&1\end{bmatrix}
+\begin{bmatrix}\mathbf p\\w\end{bmatrix}
+=
+\begin{bmatrix}A\mathbf p+w\mathbf t\\w\end{bmatrix}
+$$
 
-如 A(1, 2, 0)、B(2, 2, 0) 同时沿 X 轴平移 3 个单位。
+a. **点**　取 $w=1$，变换结果为 $A\mathbf p+\mathbf t$。<br>
+b. **方向向量**　取 $w=0$，变换结果为 $A\mathbf p$，平移项为 0。
 
-- 平移前　B − A = (2, 2, 0) − (1, 2, 0) = (1, 0, 0)
-- 平移后　B′ − A′ = (5, 2, 0) − (4, 2, 0) = (1, 0, 0)
+两个点相减，最后一维为 $1-1=0$。若两点同时平移 $\mathbf t$，则
 
-两个 w = 1 的点相减，最后一维为 1 − 1 = 0，得到方向向量。
+$$
+(\mathbf p_2+\mathbf t)-(\mathbf p_1+\mathbf t)=\mathbf p_2-\mathbf p_1
+$$
 
-**注意**　w ≠ 0 时，(x, y, z, w) 对应的三维坐标为 (x/w, y/w, z/w)。比如 (2, 4, 6, 2) 和 (1, 2, 3, 1) 表示同一个点。
+**齐次坐标的等价性**　非零齐次坐标同时乘以任意非零常数，表示同一个射影点。$w\ne0$ 时，将各分量除以 $w$ 即可得到对应的笛卡尔坐标。
 
-> [!note]- 无穷远点
-> 平面内两条平行直线 x = 1 和 x = 2，写成齐次形式为 x − w = 0、x − 2w = 0。联立得 x = w = 0，对应的无穷远点为 (0, 1, 0)。
->
-> ![平行线与无穷远点](./assets/graphics-fundamentals/point-at-infinity.png)
+$$
+(x,y,z,w)\sim\left(\frac{x}{w},\frac{y}{w},\frac{z}{w},1\right)
+$$
+
+例如 $(2,4,6,2)$ 和 $(1,2,3,1)$ 表示同一个点。
+
+**平行线与无穷远点**　在二维射影平面内，直线 $ax+by+c=0$ 的齐次形式为 $ax+by+cw=0$。记直线为 $\ell=(a,b,c)^T$，点为 $\mathbf p=(x,y,w)^T$，点在直线上满足 $\ell^T\mathbf p=0$。
+
+两条不同直线的交点可由叉乘求得。以 $x=1$ 和 $x=2$ 为例。
+
+$$
+\begin{gathered}
+\ell_1=(1,0,-1)^T,\quad \ell_2=(1,0,-2)^T\\
+\mathbf p=\ell_1\times\ell_2=(0,1,0)^T
+\end{gathered}
+$$
+
+交点的 $w=0$，对应沿 Y 轴方向的无穷远点。此时不能再除以 $w$。
 
 ### 点乘和叉乘
 
@@ -89,7 +115,7 @@ $$
 
 ## 2、MVP 矩阵变换（Model-View-Projection）
 
-![模型坐标、世界坐标及相机坐标之间的变换](./assets/graphics-fundamentals/mvp.png)
+以同一个顶点为例。模型矩阵 $M$ 确定顶点在世界坐标系下的位置，视图矩阵 $V$ 将其变换到摄像机坐标系，投影矩阵 $P$ 得到裁剪坐标。
 
 | 变换       | 输入     | 输出     | 对应操作                       |
 | ---------- | -------- | -------- | ------------------------------ |
@@ -99,10 +125,14 @@ $$
 | 透视除法   | 裁剪坐标 | NDC      | xyz 分别除以 w                 |
 | 视口变换   | NDC      | 窗口坐标 | 视口原点、宽度、高度和深度范围 |
 
-顶点的本地坐标记为 p（齐次坐标），则
+各位置均用齐次列向量表示。矩阵从右向左依次作用于顶点。
 
 $$
-p_{clip}=PVMp
+\begin{aligned}
+p_{\mathrm{world}}&=M p_{\mathrm{local}}\\
+p_{\mathrm{view}}&=V p_{\mathrm{world}}\\
+p_{\mathrm{clip}}&=P p_{\mathrm{view}}=PVM p_{\mathrm{local}}
+\end{aligned}
 $$
 
 ### 2.1　模型矩阵（Model）
@@ -198,7 +228,19 @@ $$
 
 ## 3、四元数（Quaternion）
 
-四元数 q = (w, x, y, z) = (w, **u**)，w 为实部，**u** 为虚部对应的三维向量。绕单位轴 **a** 按右手定则旋转 θ，对应的单位四元数为
+四元数由一个实部和三个虚部分量组成。记 $\mathbf u=(x,y,z)$，实部为 $w$，则
+
+$$
+\begin{gathered}
+q=w+xi+yj+zk=(w,\mathbf u)\\
+i^2=j^2=k^2=ijk=-1\\
+ij=k,\quad jk=i,\quad ki=j
+\end{gathered}
+$$
+
+交换两个不同虚数单位的乘法顺序，结果变号，如 $ji=-k$。
+
+**轴角表示（Axis-Angle）**　绕单位轴 $\mathbf a=(a_x,a_y,a_z)$ 按右手定则旋转 $\theta$，对应的单位四元数为
 
 $$
 \begin{gathered}
@@ -207,16 +249,20 @@ q=\left(\cos\frac{\theta}{2},\ \mathbf a\sin\frac{\theta}{2}\right)\\
 \end{gathered}
 $$
 
-> [!note]- 单位四元数、轴角表示（Axis-Angle）
-> ![四元数的实部、虚部和单位长度条件](./assets/graphics-fundamentals/quaternion.png)
->
-> ![旋转轴和角度与四元数各分量的对应关系](./assets/graphics-fundamentals/axis-angle.png)
+注意三角函数中取的是**半角**。例如绕 Z 轴旋转 $90^\circ$，实部取 $\cos45^\circ$，虚部的 Z 分量取 $\sin45^\circ$。
 
 ### 3.1　向量的旋转
 
-将向量 v 写成纯四元数 p = (0, v)，计算 qpq⁻¹，取结果的虚部。单位四元数的逆等于其共轭，即 q⁻¹ = (w, −**u**)。
+将向量 $\mathbf v$ 写成纯四元数 $p=(0,\mathbf v)$。对于单位四元数，逆等于共轭。
 
-四元数的乘法（Hamilton Product）
+$$
+\begin{gathered}
+q^{-1}=q^*=(w,-\mathbf u)\\
+p'=qpq^{-1}=(0,\mathbf v')
+\end{gathered}
+$$
+
+**四元数乘法（Hamilton Product）**
 
 $$
 \begin{gathered}
@@ -226,33 +272,54 @@ c=st-\mathbf a\cdot\mathbf b\\
 \end{gathered}
 $$
 
-将四元数乘法展开，令 h = 2(**u** × v)，则旋转结果为
+**例**　将 $\mathbf v=(1,0,0)$ 绕 Z 轴旋转 $90^\circ$。令 $s=\sqrt{2}/2$，则 $p=i$，$q=s(1+k)$，$q^{-1}=s(1-k)$。
 
 $$
-v'=v+w h+\mathbf u\times h
+\begin{aligned}
+qp&=s(i+ki)=s(i+j)\\
+qpq^{-1}&=s^2(i+j)(1-k)\\
+&=\tfrac12(i+j-ik-jk)\\
+&=\tfrac12(i+j+j-i)=j
+\end{aligned}
 $$
 
-**例**　将 v = (1, 0, 0) 绕 Z 轴旋转 90°。
+取虚部，得到 $\mathbf v'=(0,1,0)$。
 
-a. 旋转轴为 (0, 0, 1)，代入的角度为 θ/2 = 45°，故 q = (√2/2, 0, 0, √2/2)。<br>
-b. h = (0, √2, 0)，wh = (0, 1, 0)，**u** × h = (−1, 0, 0)。<br>
-c. v′ = (1, 0, 0) + (0, 1, 0) + (−1, 0, 0) = (0, 1, 0)。
+**用叉乘计算**　将 $qpq^{-1}$ 展开，利用 $w^2+\|\mathbf u\|^2=1$，可将向量部分写成
 
-> [!note]- 四元数乘法及叉乘的计算过程
-> ![向量旋转与两次叉乘的等价形式](./assets/graphics-fundamentals/quaternion-vector.png)
->
-> ![绕 Z 轴旋转 90 度的四元数乘法](./assets/graphics-fundamentals/quaternion-example.png)
->
-> ![绕 Z 轴旋转 90° 的叉乘计算](./assets/graphics-fundamentals/quaternion-cross.png)
+$$
+\begin{aligned}
+\mathbf h&=2(\mathbf u\times\mathbf v)\\
+\mathbf v'&=\mathbf v+w\mathbf h+\mathbf u\times\mathbf h
+\end{aligned}
+$$
 
-按上述四元数乘法顺序，先对向量应用 q₁，再应用 q₂，组合结果为 **q₂q₁**。连续旋转多次后需注意浮点误差，必要时重新归一化。
+仍取上例，$\mathbf u=(0,0,s)$，$w=s$。
+
+$$
+\begin{aligned}
+\mathbf h&=(0,2s,0)\\
+w\mathbf h&=(0,1,0)\\
+\mathbf u\times\mathbf h&=(-1,0,0)\\
+\mathbf v'&=(1,0,0)+(0,1,0)+(-1,0,0)\\
+&=(0,1,0)
+\end{aligned}
+$$
+
+**注意旋转顺序**　先应用 $q_1$，再应用 $q_2$，对应的组合为 $q_2q_1$。
+
+$$
+q_2(q_1p q_1^{-1})q_2^{-1}=(q_2q_1)p(q_2q_1)^{-1}
+$$
+
+多次相乘后，浮点误差可能使四元数的模偏离 1，必要时重新归一化。
 
 ### 3.2　球面线性插值（Slerp）
 
-欧拉角需要指定旋转顺序。如采用 ZYX 顺序，中间绕 Y 轴旋转 ±90° 时，首尾两个旋转轴共线，出现万向节锁（Gimbal Lock）。两个姿态之间的插值可以直接用单位四元数计算。
+对单位四元数 $q_0$、$q_1$ 进行插值，$t\in[0,1]$。
 
-a. 对 q₀、q₁ 归一化。q 和 −q 表示相同的旋转。若 q₀ · q₁ < 0，将 q₁ 取反，沿[较短的圆弧插值](https://pbr-book.org/3ed-2018/Geometry_and_Transformations/Animating_Transformations)。<br>
-b. 用调整后的 q₁ **重新计算点乘**，结果限制在 [−1, 1] 内，避免浮点误差使 `acos` 越界。插值参数 t ∈ [0, 1]。
+a. $q$ 和 $-q$ 表示同一旋转。若 $q_0\cdot q_1<0$，将 $q_1$ 取反，沿[较短的圆弧插值](https://pbr-book.org/3ed-2018/Geometry_and_Transformations/Animating_Transformations)。<br>
+b. 用调整后的 $q_1$ 重新计算点乘，结果限制在 $[0,1]$ 内，避免浮点误差使 `acos` 越界。
 
 $$
 \begin{gathered}
@@ -262,14 +329,21 @@ q(t)=\frac{\sin((1-t)\Omega)}{\sin\Omega}q_0
 \end{gathered}
 $$
 
-c. 点乘接近 1 时，sin Ω 接近 0，改用 `normalize((1-t) * q0 + t * q1)`。Ω 为两个单位四元数在四维空间的夹角，相对旋转角为 2Ω。
+$\Omega$ 为两个单位四元数在四维空间中的夹角，对应的相对旋转角为 $2\Omega$。$t$ 均匀变化时，球面线性插值的角速度大小不变。
 
-> [!note]- Slerp 及旋转的几种表示
-> ![Slerp 的插值公式](./assets/graphics-fundamentals/slerp.png)
->
-> ![欧拉角、旋转矩阵及四元数的对照](./assets/graphics-fundamentals/rotations.png)
->
-> 旋转矩阵可直接用于顶点变换。保存姿态、进行插值时可使用单位四元数。
+点乘接近 1 时，$\sin\Omega$ 接近 0，可先进行线性插值，再归一化。
+
+$$
+r=(1-t)q_0+tq_1,\qquad q(t)\approx\frac{r}{\|r\|}
+$$
+
+**旋转的几种表示**
+
+| 表示方式   | 组合旋转                                 | 注意事项                                                                               |
+| ---------- | ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| 欧拉角     | 按指定轴和顺序依次旋转                   | 采用 ZYX 顺序时，中间角为 $\pm90^\circ$，首尾旋转轴共线，出现万向节锁（Gimbal Lock）。 |
+| 旋转矩阵   | 先应用 $R_1$ 再应用 $R_2$，得到 $R_2R_1$ | 可直接变换向量。逐元素线性插值一般不能保持正交性。                                     |
+| 单位四元数 | 先应用 $q_1$ 再应用 $q_2$，得到 $q_2q_1$ | 4 个分量满足单位长度约束。插值前需考虑两个四元数的符号。                               |
 
 **四元数各分量的顺序**
 
@@ -382,12 +456,13 @@ d 从 2 增大至 4，透视投影下的窗口 x 由 600 变为 500。相对于�
 
 三个不共线的点唯一确定一个平面。三角形一定是凸多边形，判断点的内外关系只需比较三个有向边的符号。
 
-光栅化主要有两个步骤。
+**采样点与像素的区别**　像素 $(i,j)$ 占据一块区域，单点采样通常取像素中心。
 
-a. 根据顶点的窗口坐标判断三角形覆盖哪些采样点。<br>
-b. 计算深度，对颜色、纹理坐标、法线等属性进行插值。
+$$
+P_{ij}=\left(i+\tfrac12,\ j+\tfrac12\right)
+$$
 
-![三角形与像素采样点的位置关系](./assets/graphics-fundamentals/rasterization.png)
+光栅化时，先判断三角形是否覆盖该采样点，再计算深度和插值属性。三角形只覆盖像素的一角、未覆盖中心时，中心采样会漏掉这部分。MSAA 在一个像素内取多个位置进行覆盖测试。
 
 ### 5.1　顶点数据
 
@@ -407,7 +482,7 @@ b. 计算深度，对颜色、纹理坐标、法线等属性进行插值。
 
 设 A(1, 1)、B(7, 1)、C(1, 7)，Y 轴向上，三个顶点的顺序为逆时针。
 
-先计算三角形的轴对齐包围盒（AABB），只遍历包围盒与视口相交范围内的像素。单点采样时，像素 (i, j) 的中心为 P(i + 0.5, j + 0.5)。
+先计算三角形的轴对齐包围盒（AABB），只遍历包围盒与视口相交范围内的像素。
 
 以有向边 AB 为例，计算 AB 和 AP 叉乘的 Z 分量，即[边函数（Edge Function）](https://www.scratchapixel.com/lessons/3d-basic-rendering/rasterization-practical-implementation/rasterization-stage.html)。
 
@@ -488,16 +563,19 @@ $$
 
 ## 6、深度测试（Z-Buffer）
 
-![深度缓冲示意图](./assets/graphics-fundamentals/depth.png)
+[深度缓冲](https://learnopengl.com/Advanced-OpenGL/Depth-testing)保存各采样点的深度值。设当前片元的窗口深度为 $D$，缓冲中原有的深度值为 $D_{\mathrm{old}}$。开启深度测试和深度写入，比较函数设为 `GL_LESS`。
 
-以两个不透明三角形覆盖同一个采样点为例。开启[深度测试](https://learnopengl.com/Advanced-OpenGL/Depth-testing)和深度写入，深度缓冲初始值为 1.0，比较函数为 `GL_LESS`。
+- $D<D_{\mathrm{old}}$，深度测试通过。若其他测试也通过，则写入 $D$。
+- $D\ge D_{\mathrm{old}}$，深度测试失败，原来的深度值和颜色保持不变。
+
+以两个不透明三角形覆盖同一个采样点为例。深度缓冲初始值为 1.0。
 
 | 绘制顺序 | 第一次深度测试      | 第二次深度测试      | 最终深度 |
 | -------- | ------------------- | ------------------- | -------- |
 | 先远后近 | 0.7 < 1.0，写入 0.7 | 0.3 < 0.7，写入 0.3 | 0.3      |
 | 先近后远 | 0.3 < 1.0，写入 0.3 | 0.7 > 0.3，丢弃     | 0.3      |
 
-注意 `GL_LESS` 为严格小于。两个片元深度相等时，后绘制的片元无法通过。
+**深度图的显示**　将窗口深度 $D\in[0,1]$ 直接映射为灰度 $(D,D,D)$，按本文的投影约定，近处较暗，远处较亮。透视投影下，深度图中相同的灰度差对应的实际距离差不一定相同。
 
 **深度测试和深度写入**
 
@@ -606,9 +684,23 @@ MSAA 主要处理几何边缘的走样。比如一个三角形内部的棋盘格
 
 ### 7.3　纹理采样和双线性插值
 
-![纹理贴图及采样位置](./assets/graphics-fundamentals/texture.png)
+**纹理映射**　先给三角形的三个顶点指定纹理坐标。光栅化时，利用 [5.4 节的透视校正权重](#54透视校正插值perspective-correct-interpolation)计算采样位置的 UV。
 
-设纹理大小为 W × H，UV 为归一化的纹理坐标。第 (i, j) 个纹素（Texel）中心对应 ((i + 0.5)/W, (j + 0.5)/H)。反过来，已知 UV，可得 x = uW − 0.5，y = vH − 0.5。
+$$
+(u,v)=\sum_{i\in\{A,B,C\}}\beta_i(u_i,v_i)
+$$
+
+纹理大小为 $W\times H$，左下角纹素的索引为 $(0,0)$。第 $(i,j)$ 个纹素（Texel）中心对应的归一化坐标为
+
+$$
+(u_{ij},v_{ij})=\left(\frac{i+0.5}{W},\frac{j+0.5}{H}\right)
+$$
+
+反过来，将 UV 换算到以纹素中心为整数位置的坐标系中。
+
+$$
+x=uW-\tfrac12,\qquad y=vH-\tfrac12
+$$
 
 最近邻采样（Nearest）取距离采样位置最近的一个纹素。双线性插值（Bilinear）按距离对相邻纹素加权。
 
@@ -654,40 +746,42 @@ $$
 
 ## 8、光照和着色（Shading）
 
-![环境光、漫反射和高光分量的对比](./assets/graphics-fundamentals/blinn-phong.png)
-
 ### 8.1　Blinn-Phong 模型
 
-设 P 为着色点，L 为点光源位置，C 为摄像机位置。n 为单位法线，l 为 P 指向光源的方向，v 为 P 指向摄像机的方向，h 为半程向量。各向量均在同一坐标系下计算。
+[Blinn-Phong 光照模型](https://learnopengl.com/Advanced-Lighting/Advanced-Lighting)将环境光（Ambient）、漫反射（Diffuse）和高光（Specular）三项按颜色通道相加。
+
+$$
+L=L_a+L_d+L_s
+$$
+
+设 $P$ 为着色点，$P_L$ 为点光源位置，$C$ 为摄像机位置，$\mathbf n$ 为单位法线。$\mathbf l$ 由着色点指向光源，$\mathbf v$ 由着色点指向摄像机，$\mathbf h$ 为半程向量。各向量均在同一坐标系下计算。
 
 $$
 \begin{gathered}
-l=\frac{L-P}{\|L-P\|}\\
-v=\frac{C-P}{\|C-P\|}\\
-h=\frac{l+v}{\|l+v\|}
+r=\|P_L-P\|,\quad \mathbf l=\frac{P_L-P}{r}\\
+\mathbf v=\frac{C-P}{\|C-P\|}\\
+\mathbf h=\frac{\mathbf l+\mathbf v}{\|\mathbf l+\mathbf v\|}
 \end{gathered}
 $$
 
-[Blinn-Phong](https://learnopengl.com/Advanced-Lighting/Advanced-Lighting) = Ambient（环境光）+ Diffuse（漫反射）+ Specular（高光）。
-
-设点光源强度为 I，r = ‖L − P‖。对于朝向光源的表面（n · l > 0），采用以下经验公式。
+设环境光强度为 $I_a$，点光源强度为 $I$，$k_a$、$k_d$、$k_s$ 为材质系数。对于朝向光源的表面（$\mathbf n\cdot\mathbf l>0$），采用以下经验公式。
 
 $$
-\begin{gathered}
-L_a=k_a I_a\\
-L_d=k_d\frac{I}{r^2}\max(0,n\cdot l)\\
-L_s=k_s\frac{I}{r^2}\max(0,n\cdot h)^p
-\end{gathered}
+\begin{aligned}
+L_a&=k_a I_a\\
+L_d&=k_d\frac{I}{r^2}\max(0,\mathbf n\cdot\mathbf l)\\
+L_s&=k_s\frac{I}{r^2}\max(0,\mathbf n\cdot\mathbf h)^p
+\end{aligned}
 $$
 
 a. **环境光**　用常量近似间接光照。<br>
-b. **漫反射**　l 与 n 的夹角为 60° 时，n · l = 0.5。其他条件相同，漫反射项为垂直入射时的 1/2。<br>
-c. **高光**　Phong 反射模型计算反射方向与 v 的点乘，Blinn-Phong 计算 n 与 h 的点乘。指数 p 越大，高光越集中。
+b. **漫反射**　$\mathbf l$ 与 $\mathbf n$ 的夹角为 $60^\circ$ 时，$\mathbf n\cdot\mathbf l=0.5$。其他条件相同，漫反射项为垂直入射时的 $1/2$。<br>
+c. **高光**　Phong 反射模型计算反射方向与观察方向的点乘，Blinn-Phong 计算法线与半程向量的点乘。指数 $p$ 越大，高光越集中。
 
 **注意**
 
-- 单面材质 n · l ≤ 0 时，漫反射和高光项均取 0。l 与 v 方向相反时，l + v 为零向量，无法归一化。
-- 点光源距离增大到原来的 2 倍，I/r² 变为原来的 1/4。平行光不计算这一项距离衰减。
+- 单面材质 $\mathbf n\cdot\mathbf l\le 0$ 时，漫反射和高光项均取 0。$\mathbf l$ 与 $\mathbf v$ 方向相反时，$\mathbf l+\mathbf v$ 为零向量，无法归一化。
+- 点光源距离增大到原来的 2 倍，$I/r^2$ 变为原来的 $1/4$。平行光不计算这一项距离衰减。
 
 ### 8.2　着色频率（Shading Frequency）
 
@@ -1017,4 +1111,8 @@ $$
 | [BRDF、BTDF](#85材质及微表面模型)                             | BRDF 表示反射，BTDF 表示透射。                                                            |
 | [G¹、C¹ 连续](#112bézier-曲线)                                | 在连接处切向量非零的前提下，G¹ 要求切向量同向，C¹ 还要求长度相等。                        |
 
-**参考笔记**　[三白《Games101 个人学习笔记（全）》](https://zhuanlan.zhihu.com/p/1908926165055412168)（采样、纹理映射、几何与材质）
+**参考资料**
+
+- [GAMES101《现代计算机图形学入门》](https://sites.cs.ucsb.edu/~lingqi/teaching/games101.html)
+- [GAMES202《高质量实时渲染》](https://sites.cs.ucsb.edu/~lingqi/teaching/games202.html)
+- [Games101 个人学习笔记（全）](https://zhuanlan.zhihu.com/p/1908926165055412168)

@@ -48,8 +48,6 @@ export const internships = [
   {
     organization: "浙江大学计算机辅助设计与图形系统全国重点实验室（CAD&CG）",
     period: "2025.07 – 至今",
-    description:
-      "负责室内 RGB-D 实时稠密重建系统的开发与集成，开展大场景 3DGS 分块重建研究，主要涉及分块视图筛选、训练掩膜生成及局部高斯模型合并。",
   },
 ];
 

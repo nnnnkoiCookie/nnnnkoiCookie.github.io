@@ -64,6 +64,15 @@ const notes = printable
             <h3>{item.organization}</h3>
             <span class="entry-time">{item.period}</span>
           </div>
+          <p>
+            {item.description.map(part =>
+              typeof part === "string" ? (
+                part
+              ) : (
+                <a href={part.href}>{part.text}</a>
+              )
+            )}
+          </p>
         </div>
       ))}
     </ResumeSection>

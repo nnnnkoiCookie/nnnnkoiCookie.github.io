@@ -502,12 +502,12 @@ details[open] > .section-title::before {
   }
   .print-cv .resume-section {
     border: 0;
-    margin-top: 0.6em;
+    margin-top: 0.48em;
   }
   .print-cv .resume-section[open] > .section-title {
     font-size: 12pt;
-    padding-block: 0 0.2em;
-    margin-bottom: 0.4em;
+    padding-block: 0 0.12em;
+    margin-bottom: 0.28em;
     break-after: avoid;
   }
   .print-cv .campus-summary > div {

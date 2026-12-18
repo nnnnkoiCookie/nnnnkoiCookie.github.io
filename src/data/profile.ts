@@ -10,7 +10,7 @@ export const profile = {
     "胡晓伟，浙江理工大学计算机科学与技术硕士研究生，在浙江大学计算机辅助设计与图形系统全国重点实验室实习。研究大场景 3DGS 重建，使用 C++ 和 CUDA 开发 RGB-D 实时稠密重建系统。",
   github: "https://github.com/nnnnkoiCookie",
   email: "HuXiaowei_200211@163.com",
-  location: "",
+  location: "浙江杭州",
   // 确定后填写到岗时间与实习周期，正式公开版 PDF 就绪后再填写 resumeUrl。
   availability: "",
   resumeUrl: "",
@@ -48,6 +48,18 @@ export const internships = [
   {
     organization: "浙江大学计算机辅助设计与图形系统全国重点实验室（CAD&CG）",
     period: "2025.07 – 至今",
+    description: [
+      "从事三维重建与计算机图形学相关研究，已完成手持式 ",
+      {
+        text: "RGB-D 实时三维扫描系统",
+        href: "/projects/rgbd-dense-reconstruction/",
+      },
+      "的开发与集成。目前研究基于激光雷达点云的大场景 ",
+      { text: "3DGS 分块重建", href: "/projects/large-scene-3dgs/" },
+      "及渲染优化。对渲染引擎/游戏开发方向有浓厚兴趣，正在结合 ",
+      { text: "GAMES202《高质量实时渲染》", href: "/projects/games202/" },
+      "课程进行系统学习与实践。",
+    ],
   },
 ];
 

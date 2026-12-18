@@ -1,6 +1,6 @@
 ---
 title: "CUDA 学习笔记"
-description: "记录 CUDA 线程索引的计算，线程束的划分、调度及分化。附 RGB-D 深度融合和 3DGS 分块 Mask 生成中的例子。"
+description: "记录 CUDA 线程索引的计算，线程束的划分、调度及分化。"
 pubDatetime: "2026-12-17T00:00:00+08:00"
 featured: false
 publish: true

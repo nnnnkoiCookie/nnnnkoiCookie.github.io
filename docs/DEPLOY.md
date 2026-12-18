@@ -1,45 +1,30 @@
-# GitHub Pages 部署
+# 主页构建与发布
 
-仓库是 GitHub 用户主页仓库 `nnnnkoiCookie/nnnnkoiCookie.github.io`，因此 `astro.config.ts` 只需要配置站点域名，不需要设置 `base`。
+推送到 `main` 后，[Deploy to GitHub Pages](../.github/workflows/deploy.yml) 使用 Astro 生成 `dist/`，再由 `actions/deploy-pages` 发布到[个人主页](https://nnnnkoicookie.github.io/)。在仓库的 **Settings → Pages → Build and deployment** 中，将 **Source** 设为 **GitHub Actions**。已有工作流，无需新建工作流或 `gh-pages` 分支。
 
-## 首次启用
+## 发布前检查
 
-1. 打开 GitHub 仓库的 **Settings → Pages**。
-2. 在 **Build and deployment** 中将 **Source** 设为 **GitHub Actions**。
-3. 将本地代码推送到 `main` 分支。
-4. 打开仓库的 **Actions** 页面查看 `Deploy to GitHub Pages` 工作流。
-
-工作流位于 `.github/workflows/deploy.yml`，使用 Astro 官方维护的 `withastro/action` 构建，再由 `actions/deploy-pages` 发布。
-
-## 日常发布
-
-推送到 `main` 会自动部署。下例假设只修改了个人资料。
+本地与工作流使用 Node.js 24 和 npm 11.17.0。首次准备环境或依赖有变动时运行 `npm ci`。修改[个人资料、项目或笔记](CONTENT.md)后，按工作流的顺序检查。
 
 ```bash
-git pull --rebase
-npm ci
 npm test
 npm run build
 npm run verify:dist
 git status --short
-git add -- src/data/profile.ts
-git diff --cached
-git commit -m "Update public profile"
-git push origin main
 ```
 
-也可以在 GitHub Actions 页面手动触发 `workflow_dispatch`。
+构建会检查公开内容、生成静态页面并刷新搜索索引。`npm run verify:dist` 验证页面、站内链接、资源、锚点和未公开内容的发布边界。仅提交本次修改的源文件，提交前用 `git diff --cached` 核对，跳过 `dist/`、`public/pagefind/`、`.astro/` 和 `node_modules/`。
 
-Actions 固定 Node.js 24 和 npm 11.17.0，先运行回归测试、公开内容预检、生产构建，再验证生成页面后上传 `dist/`。不需要为这套官方工作流创建 `gh-pages` 分支，也不需要手工上传 `dist/`。
+## 核对发布结果
 
-线上验收不仅是 HTTP 200：还要确认首页包含新的研究方向，项目详情、笔记、图片、搜索以及 `/rss.xml` 正常，Actions 中成功部署的提交与当前 `main` 一致。
+1. 在 [Actions 全部工作流](https://github.com/nnnnkoiCookie/nnnnkoiCookie.github.io/actions) 中按提交号核对所有运行记录。正常推送只触发一次 `Deploy to GitHub Pages`，其中 `build` 和 `deploy` 两个任务均应成功。
+2. 核对部署的提交号与 `main` 最新提交一致，打开本次修改的页面，按改动范围检查图片、搜索和 [RSS](https://nnnnkoicookie.github.io/rss.xml)。
 
-参考：[Astro 官方部署文档](https://docs.astro.build/en/guides/deploy/github/) · [withastro/action](https://github.com/withastro/action)。
+## 常见问题
 
-## 常见检查
+- **网站已更新，提交仍显示红叉**。如果同一提交还触发了 `pages build and deployment`，并在 `Build with Jekyll` 报 YAML 错误，检查 Pages 的发布来源。从分支根目录发布时，Jekyll 会把 `.astro` 文件开头的代码当作 YAML 解析。将来源切回 [GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site#publishing-with-a-custom-github-actions-workflow)，在下次推送后核对全部工作流。历史失败记录会保留。
+- **Astro 构建失败**。打开 `build` 日志，找到第一个失败的步骤，用上方命令在本地复现。修复后重新推送。
+- **部署后页面返回 404 或样式缺失**。先检查部署的提交号与 `dist/` 中的文件路径。本站使用用户主页域名，`astro.config.ts` 无需添加仓库名作为 `base`。
+- **重新发布当前版本**。在 [Deploy to GitHub Pages](https://github.com/nnnnkoiCookie/nnnnkoiCookie.github.io/actions/workflows/deploy.yml) 页面选择 **Run workflow**，指定 `main` 即可重新构建当前版本。
 
-- 如果同时出现 `pages build and deployment` 和 `Deploy to GitHub Pages`，且前者在 `Build with Jekyll` 失败，请在仓库的 Pages 设置中将 Source 切换为 GitHub Actions。
-- 如果 Actions 构建失败，先在本地运行 `npm ci && npm run build`。
-- 如果页面返回 404，确认 Pages 的 Source 为 GitHub Actions。
-- 如果样式或链接路径错误，确认这是用户名主页仓库，并且 `astro.config.ts` 没有设置 `base`。
-- 不要提交 `dist/`、`node_modules/` 或 `public/pagefind/`；这些内容由构建过程生成。
+[Astro 部署文档](https://docs.astro.build/en/guides/deploy/github/) · [withastro/action](https://github.com/withastro/action)

@@ -1,20 +1,23 @@
 ---
+import { getEntry, render } from "astro:content";
 import ProfileLayout from "@/layouts/ProfileLayout.astro";
 import ResumeSections from "@/components/ResumeSections.astro";
 import { profile } from "@/data/profile";
+
+const about = await getEntry("pages", "about");
+if (!about) throw new Error("Missing src/content/pages/about.md");
+const { Content } = await render(about);
 ---
 
 <ProfileLayout
   title={`${profile.englishName} - ${profile.name}`}
-  description={profile.intro}
+  description={about.data.description}
+  ogImage={about.data.ogImage}
 >
-  <section class="intro" aria-labelledby="intro-title">
+  <section class="intro" id="about" aria-labelledby="intro-title">
     <h1 id="intro-title">{profile.englishName}</h1>
-    <p>
-      我是<strong>{profile.name}</strong
-      >，浙江理工大学计算机科学与技术专业硕士研究生，现于浙江大学计算机辅助设计与图形系统全国重点实验室（CAD&CG）实习。
-    </p>
-    <p>{profile.target}{profile.availability}</p>
+    <Content />
+    {profile.availability && <p>{profile.availability}</p>}
     <div class="resume-callout">
       <a href="/cv/">查看完整简历</a>
       {profile.resumeUrl && <a href={profile.resumeUrl}>下载 PDF</a>}

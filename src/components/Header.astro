@@ -12,7 +12,7 @@ const { site, features } = config;
 const t = useTranslations(Astro.currentLocale ?? site.lang);
 const current = Astro.url.pathname;
 const navItems = [
-  { href: "/about/", label: "关于我" },
+  { href: "/", anchor: "#about", label: "关于我" },
   { href: "/projects/", label: "项目经历" },
   { href: "/cv/", label: "我的简历" },
   { href: "/notes/", label: "学习笔记" },
@@ -27,18 +27,23 @@ const navItems = [
 >
 <header class="masthead">
   <div class="site-frame nav-row">
-    <a
-      class="site-name"
-      href="/"
-      aria-label={`${profile.name} · 首页`}
-      aria-current={current === "/" ? "page" : undefined}>{profile.name}</a
+    <a class="site-name" href="/" aria-label={`${profile.name} · 首页`}
+      >{profile.name}</a
     >
     <nav aria-label="主导航" id="menu-items">
       {
         navItems.map(item => (
           <a
-            href={item.href}
-            aria-current={current.startsWith(item.href) ? "page" : undefined}
+            href={item.href + (item.anchor ?? "")}
+            aria-current={
+              (
+                item.href === "/"
+                  ? current === "/"
+                  : current.startsWith(item.href)
+              )
+                ? "page"
+                : undefined
+            }
           >
             {item.label}
           </a>

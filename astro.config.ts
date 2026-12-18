@@ -23,6 +23,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       filter: page =>
+        !page.endsWith("/about/") &&
         !page.endsWith("/notes/3dgs-research-notes/") &&
         (config.features?.showArchives !== false ||
           !page.endsWith("/archives/")),

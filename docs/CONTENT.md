@@ -44,7 +44,7 @@ src/content/notes/astro/content-collections.md
 
 首页参考 [刘欣然的在线简历](https://linsensn.github.io/) 的内容组织。桌面版左侧展示个人资料，右侧栏目可折叠。简历页的姓名、联系方式与求职方向居中排列，打印时会自动展开所有栏目。手机上资料栏移到正文上方。头像位于 `public/images/hu-xiaowei.jpg`，由 `profile.avatar` 指定。
 
-- `src/data/profile.ts` 中，`internships` 维护实习经历，`target` 用于求职意向，`availability` 可写到岗时间。按从近到远的顺序填写 `education`，每段可包含 `school`、`major`、`degree`、`period`、`details`。学校、地区、邮箱和 PDF 留空时不占位置。首页开场文字在 `src/pages/index.astro`，详细个人介绍在 `src/content/pages/about.md`。
+- `src/data/profile.ts` 中，`internships` 维护实习经历，`target` 用于求职意向，`availability` 可写到岗时间。按从近到远的顺序填写 `education`，每段可包含 `school`、`major`、`degree`、`period`、`details`。学校、地区、邮箱和 PDF 留空时不占位置。首页“关于我”的介绍和分享摘要在 `src/content/pages/about.md` 统一维护，`src/pages/index.astro` 负责展示。旧地址 `/about/` 会跳转至首页。
 - `skills`、`awards`、`campusExperiences` 分别维护专业技能、竞赛荣誉、校园与志愿服务经历，填入真实条目后会同时出现在首页和简历。近况 `updates` 只在首页展示。
 - 项目的 `summary` 可单独填写首页和列表摘要，省略时沿用 `description`。在项目 Markdown 中指定 `includeInCV: true` 才会在在线简历中展示，`highlights` 为简历要点列表，可以填写普通文本，也可以用 `label` 和 `text` 分别填写粗体小标题和正文，`relatedNote` 是笔记 ID（例如 `games202-hw1-shadows`），`relatedNoteLabel` 可指定笔记链接的显示文字。`period` 可填写项目实际起止时间，留空时显示 `status`。文章发布日期与项目时间相互独立。
 - `/cv/` 是独立的在线简历页面，可以通过页尾的“打印网页版”生成纸质版。若另有正式的求职 PDF，可配置 `profile.resumeUrl` 添加直达链接。

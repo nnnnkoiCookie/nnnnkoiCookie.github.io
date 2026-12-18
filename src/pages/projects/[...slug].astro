@@ -28,11 +28,14 @@ const { Content } = await render(project);
   <a class="back-projects" href="/projects/">← 项目经历</a>
   <div data-pagefind-body>
     <ProjectCard {project} variant="detail" />
-    <article class="app-prose profile-article"><Content /></article>
     {
       project.data.videos.length > 0 && (
         <ProjectVideos videos={project.data.videos} />
       )
     }
+    <article class="app-prose profile-article"><Content /></article>
+    <p class="entry-links">
+      <a href="/cv/#selected-work">返回简历中的项目经历</a>
+    </p>
   </div>
 </ProfileLayout>

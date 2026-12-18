@@ -17,7 +17,7 @@ relatedNoteLabel: "作业 1 学习笔记"
 
 ## Homework 1 · 实时阴影
 
-从角色脚边看到影子末端，可以观察阴影边缘怎样从清晰过渡到模糊。点击下图可查看对应算法的实现思路。
+在课程场景中，对比 Shadow Mapping、固定核 PCF 和 PCSS 的阴影边界。PCF 对深度比较结果进行滤波，PCSS 根据遮挡物与接收面的相对深度估计半影宽度，动态调整滤波范围。
 
 <div class="render-comparison">
 

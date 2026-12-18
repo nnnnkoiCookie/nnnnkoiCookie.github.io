@@ -10,6 +10,7 @@ const {
   description,
   summary,
   detailIntro,
+  responsibility,
   stack,
   status,
   kind,
@@ -25,6 +26,7 @@ const {
   relatedNote,
   relatedNoteAnchor,
   relatedNoteLabel,
+  relatedNotes,
 } = project.data;
 const href = `/projects/${project.id}/`;
 const label = kind === "课程实践" ? "课程主题" : "技术栈";
@@ -36,29 +38,39 @@ const intro =
     : variant === "summary"
       ? summary
       : undefined;
-const noteAnchor = relatedNoteAnchor ? "#" + relatedNoteAnchor : "";
+const notes =
+  relatedNotes ??
+  (relatedNote
+    ? [
+        {
+          id: relatedNote,
+          label:
+            relatedNoteLabel ?? (kind === "研究课题" ? "研究笔记" : "相关笔记"),
+          anchor: relatedNoteAnchor,
+        },
+      ]
+    : []);
 const shortcuts = videos.flatMap(video =>
   video.id && video.shortcut
     ? [{ href: href + "#" + video.id, text: video.shortcut }]
     : []
 );
 const links = [
-  ...(variant === "detail" ? [] : [{ href, text: "项目详情" }]),
+  ...(variant === "detail"
+    ? []
+    : [{ href, text: variant === "cv" ? "主页详情" : "项目详情" }]),
   ...(shortcuts.length && variant !== "detail"
     ? shortcuts
-    : videos.length && (variant !== "detail" || videos.length > 1)
+    : videos.length && variant !== "detail"
       ? [{ href: href + "#demo", text: "项目演示" }]
       : []),
   ...(demo ? [{ href: demo, text: "外部演示" }] : []),
-  ...(relatedNote
-    ? [
-        {
-          href: `/notes/${relatedNote}/${noteAnchor}`,
-          text:
-            relatedNoteLabel ?? (kind === "研究课题" ? "研究笔记" : "相关笔记"),
-        },
-      ]
-    : []),
+  ...(videos.length && variant === "summary" ? [] : notes).map(
+    ({ id, label, anchor }) => ({
+      href: `/notes/${id}/${anchor ? "#" + anchor : ""}`,
+      text: label,
+    })
+  ),
   ...(github ? [{ href: github, text: "GitHub 源码" }] : []),
 ];
 ---
@@ -97,7 +109,9 @@ const links = [
         >
           {
             title
-              .split(/(\b\w+(?:-\w+)+\b)/)
+              .split(
+                /(Voxel Hashing|大场景|分块重建系统|实时重建系统|\b\w+(?:-\w+)+\b)/
+              )
               .map((part, index) =>
                 index % 2 ? <span class="whitespace-nowrap">{part}</span> : part
               )
@@ -111,14 +125,33 @@ const links = [
       {variant === "cv" && <strong class="entry-label">项目概述</strong>}
       {intro ?? description}
       {
-        benchmark && (
+        variant !== "summary" && benchmark && (
           <>
-            在 {benchmark.platform} 上，全流程处理帧率约为{" "}
-            <strong>{benchmark.fps} FPS</strong>。
+            在 <span class="whitespace-nowrap">{benchmark.platform}</span>{" "}
+            上实测处理帧率约为{" "}
+            <strong class="whitespace-nowrap">{benchmark.fps} FPS</strong>
+            {benchmark.area && (
+              <>
+                ，完成约{" "}
+                <strong class="whitespace-nowrap">
+                  {benchmark.area.toLocaleString("en-US")} m²
+                </strong>{" "}
+                室内场景重建
+              </>
+            )}
+            。
           </>
         )
       }
     </p>
+    {
+      variant === "detail" && responsibility && (
+        <p class="project-responsibility">
+          <strong class="entry-label">个人职责</strong>
+          {responsibility}
+        </p>
+      )
+    }
     {
       variant === "cv" && highlights.length > 0 && (
         <ul class="resume-points">
@@ -129,7 +162,11 @@ const links = [
               ) : (
                 <>
                   <strong class="entry-label">{item.label}</strong>
-                  {item.text}
+                  {item.text
+                    .split(/\*\*([^*]+)\*\*/g)
+                    .map((part, index) =>
+                      index % 2 ? <strong>{part}</strong> : part
+                    )}
                 </>
               )}
             </li>

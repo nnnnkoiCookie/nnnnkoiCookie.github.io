@@ -5,7 +5,6 @@ import {
   skills,
   awards,
   campusExperiences,
-  volunteerTotal,
   updates,
 } from "@/data/profile";
 import { getProjects } from "@/utils/getProjects";
@@ -58,7 +57,7 @@ const notes = printable
 }
 {
   internships.length > 0 && (
-    <ResumeSection id="internships" title="科研与实习经历">
+    <ResumeSection id="internships" title="实习经历">
       {internships.map(item => (
         <div class="entry">
           <div class="entry-heading">
@@ -103,38 +102,23 @@ const notes = printable
   )
 }
 {
-  awards.length > 0 && (
-    <ResumeSection id="awards" title="竞赛与荣誉">
-      <table class="awards">
-        <thead>
-          <tr>
-            <th>类别</th>
-            <th>奖项与成果</th>
-            <th>级别 / 状态</th>
-          </tr>
-        </thead>
-        <tbody>
-          {awards.map(item => (
-            <tr>
-              <td>{item.category}</td>
-              <td colspan={item.result ? undefined : 2}>{item.name}</td>
-              {item.result && (
-                <td>
-                  {Array.isArray(item.result) ? (
-                    <span class="inline-flex flex-wrap gap-x-3">
-                      {item.result.map(status => (
-                        <span class="whitespace-nowrap">{status}</span>
-                      ))}
-                    </span>
-                  ) : (
-                    item.result
-                  )}
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+  (awards.length > 0 || campusExperiences.length > 0) && (
+    <ResumeSection id="awards" title="校园经历与荣誉">
+      <dl class="campus-summary">
+        {awards.map(item => (
+          <div>
+            <dt>{item.category}</dt>
+            <dd>{item.name}</dd>
+          </div>
+        ))}
+        {campusExperiences.map((item, index) => (
+          <div id={index === 0 ? "campus-life" : undefined}>
+            <dt>{item.title}</dt>
+            <dd>{item.description}</dd>
+            <dd class="entry-time">{item.period}</dd>
+          </div>
+        ))}
+      </dl>
     </ResumeSection>
   )
 }
@@ -171,24 +155,6 @@ const notes = printable
           </li>
         ))}
       </ul>
-    </ResumeSection>
-  )
-}
-{
-  campusExperiences.length > 0 && (
-    <ResumeSection id="campus-life" title="校园经历与志愿服务">
-      {campusExperiences.map(item => (
-        <div class="entry">
-          <div class="entry-heading">
-            <h3>{item.title}</h3>
-            <span class="entry-time">{item.period}</span>
-          </div>
-          <p>{item.description}</p>
-        </div>
-      ))}
-      <p class="volunteer-total">
-        <strong>累计志愿服务</strong>　{volunteerTotal}
-      </p>
     </ResumeSection>
   )
 }

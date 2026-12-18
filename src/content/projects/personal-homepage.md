@@ -1,6 +1,6 @@
 ---
 title: "个人主页与学习笔记"
-description: "基于 AstroPaper 搭建个人网站，用同一份 Markdown 维护项目和笔记，支持站内搜索与自动发布。"
+description: "基于 AstroPaper 和 Markdown 维护项目与学习笔记，集成静态全文检索、内容校验和 GitHub Pages 自动部署。"
 pubDatetime: 2026-08-27T00:00:00+08:00
 modDatetime: 2026-08-27T00:00:00+08:00
 featured: false
@@ -20,10 +20,8 @@ order: 0
 includeInCV: false
 ---
 
-## 从笔记到网页
+## 内容管理与发布
 
-我希望在 macOS 和 Windows 上都能维护同一套内容，也希望读者能从项目介绍直接找到相关的研究和学习笔记。
-
-- **跨设备写作**。用 Git 同步 Markdown 文件。构建时将相对链接和常用的 Obsidian 双链转换为站内链接。
-- **内容检查**。根据公开标记、草稿状态和发布日期决定哪些项目和笔记生成网页，检查失效链接和缺失的图片。
-- **搜索与发布**。使用 Pagefind 索引公开项目与笔记。推送到主分支后，GitHub Actions 运行测试、构建和页面检查，再部署到 GitHub Pages。
+- **跨平台写作**　通过 Git 同步 macOS 和 Windows 上的 Markdown 源文件，构建时将相对路径和 Obsidian 双向链接解析为站内 URL。
+- **构建校验**　根据公开标记、草稿状态与发布日期筛选内容，检查页面引用、资源路径及章节锚点。
+- **全文检索与部署**　使用 Pagefind 为公开项目和笔记生成静态索引。主分支更新后，由 GitHub Actions 执行测试与构建，校验通过后部署至 GitHub Pages。

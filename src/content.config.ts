@@ -45,6 +45,7 @@ const projects = defineCollection({
     description: z.string(),
     summary: z.string().optional(),
     detailIntro: z.string().optional(),
+    responsibility: z.string().optional(),
     pubDatetime: contentDate,
     modDatetime: contentDate.optional().nullable(),
     featured: z.boolean().default(false),
@@ -62,8 +63,21 @@ const projects = defineCollection({
     relatedNote: z.string().optional(),
     relatedNoteAnchor: z.string().min(1).optional(),
     relatedNoteLabel: z.string().min(1).optional(),
+    relatedNotes: z
+      .array(
+        z.object({
+          id: z.string().min(1),
+          label: z.string().min(1),
+          anchor: z.string().min(1).optional(),
+        })
+      )
+      .optional(),
     benchmark: z
-      .object({ platform: z.string().min(1), fps: z.number().positive() })
+      .object({
+        platform: z.string().min(1),
+        fps: z.number().positive(),
+        area: z.number().positive().optional(),
+      })
       .optional(),
     includeInCV: z.boolean().default(false),
     highlights: z
@@ -86,6 +100,7 @@ const projects = defineCollection({
             .regex(/^[a-z][a-z0-9-]*$/)
             .optional(),
           group: z.string().min(1).optional(),
+          poster: z.string().startsWith("/images/").optional(),
           shortcut: z.string().min(1).optional(),
         })
       )

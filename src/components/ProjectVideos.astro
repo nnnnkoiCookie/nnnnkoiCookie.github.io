@@ -4,75 +4,94 @@ import type { CollectionEntry } from "astro:content";
 type Props = { videos: CollectionEntry<"projects">["data"]["videos"] };
 const { videos } = Astro.props;
 const groups = [...new Set(videos.map(video => video.group))];
-const single = videos.length === 1 ? videos[0] : undefined;
+const first = videos[0];
+const playlist = videos.length > 1;
 ---
 
 <section id="demo" aria-labelledby="demo-heading">
-  {
-    single ? (
-      <div id={single.id}>
-        <h2 id="demo-heading">{single.title}</h2>
-        <video
-          src={`${single.src}?v=2`}
-          aria-labelledby="demo-heading"
-          controls
-          muted
-          playsinline
-          preload="metadata"
-        >
-          <a href={single.src} data-astro-reload>
-            打开 MP4
-          </a>
-        </video>
-      </div>
-    ) : (
-      <>
-        <h2 id="demo-heading">项目演示</h2>
-        {groups.map(group => (
-          <>
-            {group && <h3 class="group-heading">{group}</h3>}
-            <project-videos>
+  <h2 id="demo-heading">{playlist ? "重建结果与扫描实录" : first.title}</h2>
+  <project-videos
+    class:list={{ playlist }}
+    id={!playlist ? first.id : undefined}
+  >
+    <video
+      src={`${first.src}?v=2`}
+      poster={first.poster}
+      aria-label={first.title}
+      controls
+      muted
+      playsinline
+      preload="metadata"
+    >
+      <a href={first.src} data-astro-reload>打开 MP4</a>
+    </video>
+    {
+      playlist && (
+        <nav aria-label="切换演示视频">
+          {groups.map(group => (
+            <div>
+              {group && <h3>{group}</h3>}
               {videos
                 .filter(video => video.group === group)
-                .map(({ id, title, src, duration }) => (
-                  <figure id={id}>
-                    <a
-                      class="watch"
-                      data-astro-prefetch="false"
-                      data-astro-reload
-                      href={`${src}?v=2`}
-                      aria-label={`播放${title}，${duration}`}
-                    >
-                      <span class="play" aria-hidden="true">
-                        <svg
-                          width="18"
-                          height="18"
-                          viewBox="0 0 18 18"
-                          fill="currentColor"
-                        >
-                          <path d="M5 2.7v12.6L15 9z" />
-                        </svg>
-                      </span>
-                      <span>{title}</span>
-                    </a>
-                  </figure>
+                .map(video => (
+                  <a
+                    class="watch"
+                    id={video.id}
+                    data-astro-prefetch="false"
+                    data-astro-reload
+                    href={`${video.src}?v=2`}
+                    aria-current={video === first ? "true" : undefined}
+                    aria-label={`播放${video.title}，${video.duration}`}
+                  >
+                    <span>{video.title}</span>
+                    <time>{video.duration}</time>
+                  </a>
                 ))}
-            </project-videos>
-          </>
-        ))}
-      </>
-    )
-  }
+            </div>
+          ))}
+        </nav>
+      )
+    }
+    <a hidden data-fallback href={first.src} data-astro-reload
+      >无法播放，直接打开 MP4</a
+    >
+  </project-videos>
 </section>
 
 <script>
-  // The MP4 links also work without JavaScript. Each group shares one player.
   class ProjectVideos extends HTMLElement {
     connectedCallback() {
       this.addEventListener("click", this.onClick);
+      this.addEventListener("error", this.onError, true);
+      window.addEventListener("hashchange", this.showLinkedClip);
+      document.addEventListener("astro:page-load", this.showLinkedClip);
+      this.showLinkedClip();
     }
-
-    private onClick(event: MouseEvent) {
+    disconnectedCallback() {
+      this.removeEventListener("click", this.onClick);
+      this.removeEventListener("error", this.onError, true);
+      window.removeEventListener("hashchange", this.showLinkedClip);
+      document.removeEventListener("astro:page-load", this.showLinkedClip);
+    }
+    private showLinkedClip = () => {
+      const link = document.getElementById(location.hash.slice(1));
+      if (
+        link instanceof HTMLAnchorElement &&
+        this.contains(link) &&
+        link.matches(".watch")
+      ) {
+        this.select(link, false);
+        this.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    };
+    private onError = (event: Event) => {
+      const fallback = this.querySelector<HTMLAnchorElement>("[data-fallback]");
+      if (event.target instanceof HTMLVideoElement && fallback) {
+        fallback.href = event.target.src;
+        fallback.hidden = false;
+      }
+    };
+    private onClick = (event: MouseEvent) => {
       if (
         event.ctrlKey ||
         event.metaKey ||
@@ -84,53 +103,27 @@ const single = videos.length === 1 ? videos[0] : undefined;
       const link = event.target.closest<HTMLAnchorElement>("a.watch");
       if (!link) return;
       event.preventDefault();
-
-      // Astro replaces media elements during navigation. Use the live player at click time.
-      const player = this.querySelector("video") ?? this.createPlayer();
-      this.querySelector("[data-fallback]")?.remove();
+      this.select(link, true);
+    };
+    private select(link: HTMLAnchorElement, play: boolean) {
+      const player = this.querySelector("video");
+      if (!player) return;
       if (player.src !== link.href || player.error) {
+        this.querySelector("[data-fallback]")?.setAttribute("hidden", "");
+        player.removeAttribute("poster");
         player.src = link.href;
-        player.setAttribute("aria-label", link.innerText);
+        player.setAttribute(
+          "aria-label",
+          link.querySelector("span")?.textContent || link.innerText
+        );
         this.querySelector("a[aria-current]")?.removeAttribute("aria-current");
         link.setAttribute("aria-current", "true");
       }
-      player.hidden = false;
-      player.focus({ preventScroll: true });
+      if (!play) return;
       player.scrollIntoView({ block: "nearest" });
       player.play().catch(() => {
-        // Native controls remain available when the browser requires another tap.
+        // The viewer can still start playback with the native controls.
       });
-    }
-
-    private createPlayer() {
-      const player = document.createElement("video");
-      player.controls = true;
-      player.defaultMuted = true;
-      player.muted = true;
-      player.playsInline = true;
-      player.preload = "none";
-      player.addEventListener("play", () => {
-        for (const other of document.querySelectorAll<HTMLVideoElement>(
-          "project-videos video"
-        )) {
-          if (other !== player) other.pause();
-        }
-      });
-      player.addEventListener("error", () => {
-        player.hidden = true;
-        const selected = this.querySelector("a[aria-current]");
-        if (!selected) return;
-        const fallback = document.createElement("a");
-        fallback.textContent = "无法播放，直接打开 MP4";
-        fallback.href = player.src;
-        fallback.dataset.fallback = "";
-        fallback.dataset.astroReload = "";
-        fallback.dataset.astroPrefetch = "false";
-        selected.after(fallback);
-        selected.removeAttribute("aria-current");
-      });
-      this.append(player);
-      return player;
     }
   }
   if (!customElements.get("project-videos"))
@@ -139,67 +132,89 @@ const single = videos.length === 1 ? videos[0] : undefined;
 
 <style>
   #demo {
-    margin-top: 1.65em;
+    margin-top: 1.55em;
+    scroll-margin-top: 5rem;
   }
   #demo h2 {
     padding-bottom: 0.34em;
     border-bottom: 1px solid var(--border);
     font-size: 1.23em;
   }
-  .group-heading {
-    font-size: 1.03em;
-    margin: 1.4em 0 0.15em;
-    color: var(--section-heading);
-  }
-  .group-heading + project-videos figure:last-of-type {
-    border-bottom: 0;
-  }
-  .group-heading + project-videos {
-    border-bottom: 1px solid var(--border);
-  }
-  #demo figure:target .play {
-    background: var(--accent);
-    color: var(--accent-foreground);
-  }
   project-videos {
     display: block;
+    margin-block: 1em 1.7em;
+    scroll-margin-top: 5rem;
+    container-type: inline-size;
   }
-  figure {
-    padding: 0.82em 0;
-    border-bottom: 1px solid var(--border);
+  .playlist {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15em, 32%);
+    align-items: center;
+    column-gap: 1.35em;
+  }
+  #demo video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16/9;
+    max-height: 72vh;
+    scroll-margin-block: 5rem 1.5rem;
+    object-fit: contain;
+    background: #101418;
+  }
+  nav {
+    font-size: 0.9em;
+  }
+  nav h3 {
+    margin: 0 0 0.35em;
+    font-size: 1.04em;
+  }
+  nav div + div {
+    margin-top: 1em;
   }
   .watch {
     display: flex;
-    align-items: center;
-    gap: 0.7em;
-    font-weight: 600;
-    width: 100%;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5em;
+    padding-block: 0.5em;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.4;
   }
-  .play {
-    display: grid;
-    place-items: center;
-    flex: none;
-    inline-size: 1.85em;
-    block-size: 1.85em;
-    border-radius: 50%;
-    background: var(--muted);
-    border: 1px solid var(--border);
+  .watch[aria-current] {
+    font-weight: 700;
   }
-  .watch:is(:hover, :focus-visible, [aria-current]) .play {
-    color: var(--accent-foreground);
-    background: var(--accent);
-    border-color: var(--accent);
+  .watch[aria-current] span::before {
+    content: "▶";
+    font-size: 0.74em;
+    margin-right: 0.45em;
   }
-  #demo video,
-  project-videos :global(video:not([hidden])) {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    max-height: 72vh;
-    scroll-margin-top: 5rem;
-    object-fit: contain;
-    background: #101418;
-    margin-top: 1em;
+  time {
+    font-size: 0.9em;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted-foreground);
+  }
+  @media (max-width: 68rem) {
+    .playlist {
+      display: block;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.35em;
+      margin-top: 1em;
+    }
+    nav div + div {
+      margin: 0;
+    }
+  }
+  @media (max-width: 38rem) {
+    nav {
+      grid-template-columns: 1fr;
+      gap: 0.9em;
+    }
+    .watch {
+      padding-block: 0.65em;
+    }
   }
   @media print {
     #demo {

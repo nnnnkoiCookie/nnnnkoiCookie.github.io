@@ -249,29 +249,25 @@ details[open] > .section-title::before {
   color: var(--muted-foreground);
   font-variant-numeric: tabular-nums;
 }
-.awards {
-  width: 100%;
-  text-align: left;
-  font-size: 0.92em;
-  line-height: 1.5;
+.campus-summary > div {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 0.9em;
+  padding: 0.5em 0;
 }
-.awards td,
-.awards th {
-  padding: 0.55em 0.8em;
-  border-bottom: 1px solid var(--border);
+.campus-summary > div + div {
+  border-top: 1px solid var(--border);
 }
-.awards th {
-  background: var(--muted);
-  text-align: start;
+.campus-summary dt {
+  font-weight: 600;
+  color: var(--section-heading);
 }
-.awards :is(th, td):first-child {
-  width: 18%;
+.campus-summary dd:only-of-type {
+  grid-column: 2 / -1;
 }
-.awards :is(th, td):last-child:not([colspan]) {
-  width: 21%;
-}
-.volunteer-total {
-  margin-top: 0.65em;
+.project-responsibility {
+  margin-block-start: 0.55em;
 }
 .contact-line {
   margin-top: 2em;
@@ -433,18 +429,12 @@ details[open] > .section-title::before {
   .role span {
     padding-block: 0.05em;
   }
-  .awards {
-    font-size: 0.86em;
+  .campus-summary > div {
+    grid-template-columns: 4.2em minmax(0, 1fr);
+    column-gap: 0.65em;
   }
-  .awards td,
-  .awards th {
-    padding: 0.48em 0.4em;
-  }
-  .awards :is(th, td):first-child {
-    width: 24%;
-  }
-  .awards :is(th, td):last-child:not([colspan]) {
-    width: 27%;
+  .campus-summary .entry-time {
+    grid-column: 2;
   }
   .section-title {
     font-size: 1.19em;
@@ -456,7 +446,7 @@ details[open] > .section-title::before {
 @media print {
   @page {
     size: A4;
-    margin: 10mm 13mm;
+    margin: 9mm 11mm;
   }
   html:has(.print-cv),
   html:has(.print-cv) body {
@@ -497,8 +487,8 @@ details[open] > .section-title::before {
     padding: 0;
   }
   .print-cv .resume-content {
-    font-size: 9.5pt;
-    line-height: 1.32;
+    font-size: 9.25pt;
+    line-height: 1.29;
   }
   .print-cv .cv-header {
     margin-bottom: 0.45em;
@@ -520,6 +510,12 @@ details[open] > .section-title::before {
     margin-bottom: 0.4em;
     break-after: avoid;
   }
+  .print-cv .campus-summary > div {
+    grid-template-columns: 4.6em minmax(0, 1fr) auto;
+  }
+  .print-cv .campus-summary .entry-time {
+    grid-column: auto;
+  }
   .print-cv .entry {
     break-inside: avoid;
   }
@@ -538,11 +534,8 @@ details[open] > .section-title::before {
   .print-cv .entry-stack {
     margin-top: 0.1em;
   }
-  .print-cv .awards {
-    line-height: 1.28;
+  .print-cv .campus-summary > div {
+    padding-block: 0.15em;
     break-inside: avoid;
-  }
-  .print-cv .awards :is(th, td) {
-    padding: 0.11em 0.55em;
   }
 }

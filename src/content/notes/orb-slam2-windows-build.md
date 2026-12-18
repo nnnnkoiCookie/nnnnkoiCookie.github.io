@@ -1,6 +1,6 @@
 ---
 title: "Windows 环境下编译 ORB-SLAM2"
-description: "学习过程中需要在windows操作系统下编译ORB-SLAM2程序，记录在windows下部署ORB-SLAM2程序的步骤流程以及遇到的问题。"
+description: "在 Windows 下配置依赖，使用 CMake 和 Visual Studio 编译 DBoW2、g2o、Pangolin 和 ORB-SLAM2。"
 pubDatetime: "2025-11-24T14:08:53+08:00"
 featured: false
 publish: true
@@ -9,7 +9,7 @@ hideEditPost: true
 tags: ["windows"]
 ---
 
-#### Windows环境下编译ORB-SLAM2
+本文记录 ORB-SLAM2 的依赖配置和编译步骤。集成 CUDA 稠密建图模块时遇到的运行库冲突、RPly 链接错误和设备常量异常，见 [RGB-D 实时重建排错笔记](./rgbd-reconstruction-debugging.md)。
 
 - [前言](#前言)
 - [1、环境配置](#1环境配置)
@@ -24,7 +24,7 @@ tags: ["windows"]
 
 ## 前言
 
-学习过程中需要在windows操作系统下编译ORB-SLAM2程序，记录在windows下部署ORB-SLAM2程序的步骤流程以及遇到的问题。<br>
+本记录以 Visual Studio 2022 的 x64 Release 工程为例，最终生成可供跟踪程序链接的 ORB_SLAM2.lib。<br>
 本文仅供学习参，记录学习过程，如有侵权立刻下架。
 
 <em>本次在windows下部署的程序都是采用静态多线程（/MT）的方式，如果不同的依赖库分别采用了动态和静态的编译方式，则会导致运行时库不同导致编译错误，请读者注意编译的类型选项。</em>

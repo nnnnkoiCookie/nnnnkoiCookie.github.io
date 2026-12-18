@@ -9,7 +9,7 @@ description: "胡晓伟的三维重建研究、图形学课程实践与校园志
 
 我使用 C++ 和 CUDA 开发了室内 [RGB-D 实时稠密重建系统](../projects/rgbd-dense-reconstruction.md)，结合 ORB-SLAM2 的相机位姿估计与体素哈希建图，实现多帧深度融合、实时表面渲染及彩色网格导出。
 
-我的硕士课题为[大场景 3DGS 分块重建系统](../projects/large-scene-3dgs.md)，研究内容包括基于点云分布的场景划分、训练视图筛选、掩膜生成与局部模型合并。
+我的硕士课题为[基于激光雷达的大场景 3DGS 分块重建系统](../projects/large-scene-3dgs.md)。研究内容包括预算约束下的视图分配、基于点云几何先验的分块训练及渐进式 LoD 渲染。
 
 在 [GAMES202《高质量实时渲染》](../projects/games202.md)课程实践中，我使用 WebGL 和 GLSL 实现了 [Shadow Mapping、PCF 与 PCSS](../notes/games202-hw1-shadows.md#渲染效果)。
 

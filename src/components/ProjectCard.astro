@@ -125,7 +125,17 @@ const links = [
       {variant === "cv" && <strong class="entry-label">项目概述</strong>}
       {intro ?? description}
       {
-        variant !== "summary" && benchmark && (
+        benchmark && "psnr" in benchmark && (
+          <span class="inline-block">
+            已完成{benchmark.scene}场景重建，
+            <span class="whitespace-nowrap">
+              PSNR 达 <strong>{benchmark.psnr} dB</strong>。
+            </span>
+          </span>
+        )
+      }
+      {
+        benchmark && "fps" in benchmark && (
           <>
             在 <span class="whitespace-nowrap">{benchmark.platform}</span>{" "}
             上实测处理帧率约为{" "}

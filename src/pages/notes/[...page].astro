@@ -13,11 +13,14 @@ import { useTranslations } from "@/i18n";
 import config from "@/config";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = await getCollection("posts", ({ data }) => !data.draft);
-  return paginate(getSortedPosts(posts), { pageSize: config.posts.perPage });
+  const posts = getSortedPosts(await getCollection("posts"));
+  return paginate(posts, {
+    pageSize: config.posts.perPage,
+    props: { pendingGames101: !posts.some(post => post.id === "games101") },
+  });
 }) satisfies GetStaticPaths;
 
-const { page } = Astro.props;
+const { page, pendingGames101 } = Astro.props;
 
 const locale = Astro.currentLocale ?? config.site.lang;
 const t = useTranslations(locale);
@@ -30,7 +33,23 @@ const t = useTranslations(locale);
 
   <Main pageTitle={t.pages.postsTitle} pageDesc={t.pages.postsDesc}>
     <ul>
-      {page.data.map(data => <Card {...data} />)}
+      {
+        page.data.map(data => (
+          <>
+            {pendingGames101 && data.id === "games202-hw1-shadows" && (
+              <li class="text-muted-foreground my-6">
+                <h2 class="text-lg font-medium">
+                  GAMES101《现代计算机图形学入门》
+                  <span class="ms-2 inline-block text-sm font-normal">
+                    笔记待补
+                  </span>
+                </h2>
+              </li>
+            )}
+            <Card {...data} />
+          </>
+        ))
+      }
     </ul>
   </Main>
 

@@ -1,6 +1,6 @@
 ---
-title: "GAMES202 作业 1｜实时阴影的实现与对比"
-description: "Shadow Mapping、PCF 和 PCSS 的实现与效果对比。"
+title: "GAMES202《高质量实时渲染》"
+description: "比较 Shadow Mapping、PCF 和 PCSS 的采样方式与阴影效果。"
 pubDatetime: "2026-12-16T16:00:00+08:00"
 featured: true
 publish: true
@@ -9,7 +9,9 @@ hideEditPost: true
 tags: ["GAMES202", "实时渲染", "WebGL", "GLSL", "阴影"]
 ---
 
-## 渲染效果
+## 作业 1 · 实时阴影
+
+### 渲染效果
 
 <div class="render-comparison">
 
@@ -24,7 +26,7 @@ tags: ["GAMES202", "实时渲染", "WebGL", "GLSL", "阴影"]
 
 [作业 1](../projects/games202.md) 的三组截图取自同一场景的不同视角。
 
-## 从相机视角到光源视角
+### 从相机视角到光源视角
 
 顶点经过模型、视图和投影变换（MVP）得到裁剪坐标。裁剪后，经过透视除法和视口变换得到窗口坐标。光栅化时对纹理坐标、法线等属性进行插值。
 
@@ -32,7 +34,7 @@ tags: ["GAMES202", "实时渲染", "WebGL", "GLSL", "阴影"]
 
 采用 Blinn–Phong 光照模型，分别计算环境光、漫反射和高光分量。作业中的片元输出颜色为 `phongColor * visibility`，其中 `visibility` 表示光源的可见性。
 
-## Shadow Mapping 硬阴影
+### Shadow Mapping 硬阴影
 
 **第一次渲染（Light Pass）**
 
@@ -67,7 +69,7 @@ float visibility = uvz.z > closest + 0.005 ? 0.0 : 1.0;
 <figcaption>Shadow Mapping · 阴影边缘存在明显锯齿。</figcaption>
 </figure>
 
-## PCF 阴影过滤
+### PCF 阴影过滤
 
 PCF（Percentage-Closer Filtering）**先逐点比较深度，再对比较结果取平均**。若先对深度值取平均，再进行一次深度比较，结果仍为 0 或 1。
 
@@ -103,7 +105,7 @@ visibility += uvz.z <= depth + bias ? 1.0 : 0.0;
 <figcaption>PCF · 增大固定采样半径后，阴影边缘整体变宽，接触处的细节模糊。</figcaption>
 </figure>
 
-## PCSS 软阴影
+### PCSS 软阴影
 
 固定半径的 PCF 无法根据遮挡物与接收面之间的距离调整半影宽度。PCSS（Percentage-Closer Soft Shadows）根据估计的半影宽度调整 PCF 的采样半径，实现接触硬化阴影（Contact Hardening Shadows）。
 
@@ -118,7 +120,7 @@ visibility += uvz.z <= depth + bias ? 1.0 : 0.0;
 <figcaption>PCSS · 半影宽度随遮挡物与接收面之间的距离变化。</figcaption>
 </figure>
 
-## 三种方法的差别
+### 三种方法的差别
 
 | 方法           | 可见性的计算                            | 渲染效果                                       |
 | -------------- | --------------------------------------- | ---------------------------------------------- |
@@ -126,7 +128,7 @@ visibility += uvz.z <= depth + bias ? 1.0 : 0.0;
 | PCF            | 在固定范围内多次比较并取平均            | 边缘平滑，采样半径过大时接触处模糊             |
 | PCSS           | 搜索遮挡物，估计半影宽度后进行 PCF 过滤 | 接触处较清晰，遮挡物与接收面间距增大时半影变宽 |
 
-## 参考资料
+### 参考资料
 
 - [GAMES202 课程主页与实时阴影课件](https://sites.cs.ucsb.edu/~lingqi/teaching/games202.html)
 - [GPU Gems 第 11 章 · Shadow Map Antialiasing](https://developer.nvidia.com/gpugems/gpugems/part-ii-lighting-and-shadows/chapter-11-shadow-map-antialiasing)

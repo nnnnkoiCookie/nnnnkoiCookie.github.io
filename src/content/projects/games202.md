@@ -12,7 +12,7 @@ role: "课程学习"
 order: 100
 includeInCV: false
 relatedNote: "games202-hw1-shadows"
-relatedNoteLabel: "作业 1 学习笔记"
+relatedNoteLabel: "GAMES202 课程笔记"
 ---
 
 ## Homework 1 · 实时阴影

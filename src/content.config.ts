@@ -73,11 +73,17 @@ const projects = defineCollection({
       )
       .optional(),
     benchmark: z
-      .object({
-        platform: z.string().min(1),
-        fps: z.number().positive(),
-        area: z.number().positive().optional(),
-      })
+      .union([
+        z.object({
+          scene: z.string().min(1),
+          psnr: z.number().positive(),
+        }),
+        z.object({
+          platform: z.string().min(1),
+          fps: z.number().positive(),
+          area: z.number().positive().optional(),
+        }),
+      ])
       .optional(),
     includeInCV: z.boolean().default(false),
     highlights: z

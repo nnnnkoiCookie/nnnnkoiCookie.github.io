@@ -1,10 +1,10 @@
 ---
 title: "基于 ORB-SLAM 与 Voxel Hashing 的 RGB-D 实时重建系统"
-summary: "基于 ORB-SLAM2 估计相机位姿，利用 CUDA 和体素哈希增量融合 RGB-D 观测，实现室内场景的实时稠密重建、表面渲染与彩色网格导出。"
+summary: "基于 C++ 与 CUDA 开发手持式 RGB-D 三维扫描系统，结合 ORB-SLAM2 位姿跟踪与体素哈希建图，实现实时稠密重建与三维表面渲染。"
 description: "使用 C++ 与 CUDA 开发手持式 RGB-D 大规模室内场景三维扫描系统，实现实时位姿跟踪、增量式稠密重建与实时三维表面渲染。"
 detailIntro: "系统以同步采集的彩色图和深度图为输入，通过 ORB-SLAM2 估计相机位姿，在 GPU 上按需分配体素块并更新稀疏 TSDF。扫描期间采用光线投射实时渲染表面，扫描结束后通过 Marching Cubes 提取彩色三角网格。"
 pubDatetime: "2026-12-15T00:00:00+08:00"
-modDatetime: "2026-12-18T00:00:00+08:00"
+modDatetime: "2026-12-19T00:00:00+08:00"
 featured: true
 publish: true
 draft: false
@@ -56,7 +56,7 @@ benchmark:
   area: 1000
 highlights:
   - label: "工程构建与链接"
-    text: "使用 CMake 在 Windows 下集成 ORB-SLAM2 与 CUDA 建图模块，统一 MSVC 运行库（/MT）解决链接冲突。针对跨编译单元的设备常量读取异常，采用单点定义与 extern 声明，启用 CUDA 分离编译（RDC）及设备链接。"
+    text: "在 Windows 下用 CMake 集成 ORB-SLAM2 与 CUDA 建图模块，统一 MSVC 运行库（/MT）解决链接冲突。针对设备常量跨编译单元读取异常，采用单点定义与 extern 声明，启用分离编译（RDC）及设备链接。"
   - label: "相机接入与数据配准"
     text: "同步采集 RGB-D 帧对，完成深度重投影、彩色图去畸变、视场裁剪与主点修正。按内参矩阵的双精度类型读取元素，再转换为单精度，消除类型误读引起的反投影异常。"
   - label: "体素哈希与并行融合"
@@ -64,7 +64,7 @@ highlights:
   - label: "多线程调度与异常控制"
     text: "使用 std::mutex 保护关键帧队列，将词袋计算移至锁外，局部建图繁忙时限制关键帧插入。跟踪丢失时暂停 TSDF 融合，恢复定位后增加缓冲帧，降低位姿波动引起的重影风险。"
   - label: "实时渲染与网格提取"
-    text: "沿射线对 TSDF 进行三线性插值，在符号变化区间定位零交点，计算表面深度、法线与颜色。扫描结束后采用 Marching Cubes 提取三角网格，导出彩色 PLY 模型。"
+    text: "基于光线投射（Ray Casting）实时渲染表面。沿射线对 TSDF 进行三线性插值采样，在符号变化区间定位零交点，计算表面深度、法线与颜色。扫描结束后采用 Marching Cubes 提取三角网格，导出彩色 PLY 模型。"
 ---
 
 <nav class="note-index" aria-label="项目技术内容索引">

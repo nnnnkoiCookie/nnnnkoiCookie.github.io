@@ -22,7 +22,9 @@ export type Education = {
   school?: string;
   major?: string;
   period?: string;
-  details?: string[];
+  gpa: string;
+  rank: string;
+  courses?: { name: string; score: number }[];
 };
 
 export const education: Education[] = [
@@ -31,8 +33,13 @@ export const education: Education[] = [
     major: "计算机科学与技术",
     degree: "硕士",
     period: "2025.09 – 2028.06（预计）",
-    details: [
-      "GPA 4.33 / 4.5，排名 1 / 27。研究方向为三维重建与计算机图形学。",
+    gpa: "4.33 / 4.5",
+    rank: "1 / 27",
+    courses: [
+      { name: "计算机科学的数学基础", score: 97 },
+      { name: "机器学习", score: 96 },
+      { name: "图像分析与理解", score: 94 },
+      { name: "算法分析与设计", score: 92 },
     ],
   },
   {
@@ -40,25 +47,34 @@ export const education: Education[] = [
     major: "计算机科学与技术",
     degree: "本科",
     period: "2021.09 – 2025.06",
-    details: ["GPA 3.57 / 4.5，排名 26 / 177。"],
+    gpa: "3.57 / 4.5",
+    rank: "26 / 177",
   },
 ];
 
 export const internships = [
   {
-    organization: "浙江大学计算机辅助设计与图形系统全国重点实验室（CAD&CG）",
+    organization: [
+      "浙江大学",
+      "计算机辅助设计与图形系统",
+      "全国重点实验室（CAD&CG）",
+    ],
+    advisor: "许威威",
     period: "2025.07 – 至今",
     description: [
-      "从事三维重建与计算机图形学相关研究，已完成手持式 ",
+      "开发手持式 ",
       {
-        text: "RGB-D 实时三维扫描系统",
+        text: "RGB-D 实时扫描系统",
         href: "/projects/rgbd-dense-reconstruction/",
       },
-      "的开发与集成。目前研究基于激光雷达点云的大场景 ",
-      { text: "3DGS 分块重建", href: "/projects/large-scene-3dgs/" },
-      "及渲染优化。对渲染引擎/游戏开发方向有浓厚兴趣，正在结合 ",
-      { text: "GAMES202《高质量实时渲染》", href: "/projects/games202/" },
-      "课程进行系统学习与实践。",
+      "，完成约 ",
+      { emphasis: "1,000 m²" },
+      " 室内场景重建，目前研究",
+      {
+        text: "大场景 3DGS 分块重建与渲染优化",
+        href: "/projects/large-scene-3dgs/",
+      },
+      "。结合 GAMES 系列课程学习计算机图形学与实时渲染，涵盖几何变换、光栅化、光照与着色、实时阴影及光线追踪。",
     ],
   },
 ];
@@ -67,31 +83,30 @@ export const skills = [
   {
     title: "编程与工程开发",
     description:
-      "使用 C++、CUDA 和 Python 开发重建程序，使用 CMake 与 MSVC 构建和调试 C++/CUDA 工程。",
+      "熟悉 C++ 和 Python，具备多线程编程与并发控制经验。能使用 CMake 构建 C++/CUDA 混合工程，排查编译、链接及运行时异常。",
+  },
+  {
+    title: "CUDA 与并行计算",
+    description:
+      "熟悉 CUDA 线程组织、存储层次与原子操作，具备 GPU 端体素块并发分配、TSDF 并行融合及光线投射的开发经验。",
   },
   {
     title: "三维重建",
     description:
-      "使用 OpenCV、Eigen 进行图像配准与位姿变换，具备 RGB-D 稠密建图与 3DGS 分块训练经验。",
+      "了解多视图几何与视觉 SLAM 的基本原理，熟悉 RGB-D 配准、相机位姿估计与 TSDF 融合。已完成手持式 RGB-D 实时扫描系统的开发与集成，目前研究激光雷达辅助的大场景 3D Gaussian Splatting（3DGS）分块重建。具备航拍影像与点云联合建模、训练视图筛选及几何先验约束下的高斯优化经验。",
   },
   {
-    title: "图形学与渲染",
+    title: "计算机图形学",
     description:
-      "使用 CUDA 进行 TSDF 光线投射，基于 WebGL 与 GLSL 实现 Shadow Mapping、PCF 和 PCSS。",
+      "熟悉 GPU 渲染管线，理解几何变换、光栅化、纹理采样、抗锯齿与光照着色，了解基于物理的渲染和路径追踪原理。能使用 OpenGL 进行三维交互可视化，使用 GLSL 实现 Shadow Mapping、PCF 和 PCSS。具备 CUDA 实时表面渲染、网格提取及大场景 LoD 渲染优化经验。",
     links: [
       { href: "/notes/graphics-fundamentals/", text: "图形学基础" },
       { href: "/notes/games202-hw1-shadows/#渲染效果", text: "阴影效果对比" },
     ],
   },
   {
-    title: "开发环境",
-    description:
-      "熟练使用 Linux，以 Ubuntu 为主要开发环境，使用 Git 进行版本管理。",
-  },
-  {
-    title: "AI 辅助开发",
-    description:
-      "熟练使用 Codex 等 AI 编程工具梳理跨模块调用关系、分析编译日志，结合源码和测试验证修改结果。",
+    title: "开发环境与工具",
+    description: "熟练使用 Linux，熟悉 Git 版本管理，能使用 AI 工具辅助开发。",
   },
 ];
 
@@ -106,7 +121,7 @@ export const awards = [
   },
   {
     category: "个人荣誉",
-    name: "浙江省优秀毕业生（本科）、亚（残）运会火炬手、校三好学生、校十佳志愿者、CET-6",
+    name: "浙江省优秀毕业生（本科）、亚（残）运会火炬手、三好学生、校十佳志愿者（志愿服务 679 小时）、CET-6",
   },
 ];
 
@@ -121,7 +136,7 @@ export const campusExperiences = [
     title: "志愿服务",
     period: "2023.10 – 2024.05",
     description:
-      "累计服务 679 小时。对接亚运会组织部，负责校内近 1,800 名志愿者的服装及物资调配。",
+      "对接亚运会组织部，负责本校近 1,800 名志愿者的服装及物资调配。",
   },
 ];
 

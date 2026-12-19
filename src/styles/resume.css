@@ -169,6 +169,79 @@ details[open] > .section-title::before {
 .entry-heading .entry-title:hover {
   color: var(--accent);
 }
+#education .entry,
+#internships .entry {
+  container-type: inline-size;
+}
+.academic-results,
+.course-results,
+.course-results ul {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.18em 1.4em;
+}
+.academic-results,
+.course-results strong {
+  font-variant-numeric: tabular-nums;
+}
+.academic-results span,
+.course-results li,
+.advisor {
+  white-space: nowrap;
+}
+.course-results {
+  margin-top: 0.38em;
+  font-size: 0.95em;
+  column-gap: 1em;
+}
+.course-results > span {
+  font-weight: 600;
+}
+.course-results ul {
+  column-gap: 0.9em;
+}
+.entry-heading.internship-heading {
+  display: grid;
+  grid-template-columns: max-content 1fr auto;
+}
+.advisor {
+  font-size: 0.95em;
+}
+@container (width < 47em) {
+  .course-results ul {
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+  }
+  .entry-heading.internship-heading {
+    grid-template-columns: 1fr auto;
+  }
+  .internship-heading h3 {
+    grid-column: 1 / -1;
+  }
+  .internship-heading .entry-time {
+    margin: 0;
+  }
+}
+@container (width < 21em) {
+  #education .entry-heading h3 {
+    font-size: 1em;
+  }
+}
+@container (width < 31em) {
+  .course-results {
+    display: block;
+  }
+  .course-results ul {
+    grid-template-columns: 1fr;
+    margin-top: 0.15em;
+    max-width: 19em;
+  }
+  .course-results li {
+    display: flex;
+    justify-content: space-between;
+  }
+}
 .role {
   display: inline-block;
   white-space: nowrap;

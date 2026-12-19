@@ -43,12 +43,28 @@ const notes = printable
             </h3>
             {item.period && <span class="entry-time">{item.period}</span>}
           </div>
-          {item.details && item.details.length > 0 && (
-            <ul class="resume-points">
-              {item.details.map(detail => (
-                <li>{detail}</li>
-              ))}
-            </ul>
+          <p class="academic-results">
+            <span>
+              GPA <strong>{item.gpa}</strong>
+            </span>
+            <span>
+              专业排名 <strong>{item.rank}</strong>
+            </span>
+          </p>
+          {item.courses && item.courses.length > 0 && (
+            <div class="course-results">
+              <span>相关课程</span>
+              <ul>
+                {item.courses.map(course => (
+                  <li>
+                    {course.name}
+                    <span>
+                      （<strong>{course.score}</strong>）
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       ))}
@@ -60,14 +76,21 @@ const notes = printable
     <ResumeSection id="internships" title="实习经历">
       {internships.map(item => (
         <div class="entry">
-          <div class="entry-heading">
-            <h3>{item.organization}</h3>
+          <div class="entry-heading internship-heading">
+            <h3>
+              {item.organization.map(part => (
+                <span class="inline-block">{part}</span>
+              ))}
+            </h3>
+            <span class="advisor">导师：{item.advisor}</span>
             <span class="entry-time">{item.period}</span>
           </div>
           <p>
             {item.description.map(part =>
               typeof part === "string" ? (
                 part
+              ) : "emphasis" in part ? (
+                <strong class="whitespace-nowrap">{part.emphasis}</strong>
               ) : (
                 <a href={part.href}>{part.text}</a>
               )

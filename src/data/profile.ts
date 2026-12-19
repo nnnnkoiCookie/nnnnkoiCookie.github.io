@@ -87,32 +87,33 @@ export const internships = [
 
 export const skills = [
   {
-    title: "编程与工程开发",
+    title: "C++ 与工程开发",
     description:
-      "熟悉 C++ 和 Python，具备多线程编程与并发控制经验。能使用 CMake 构建 C++/CUDA 混合工程，排查编译、链接及运行时异常。",
+      "熟悉 C++ 和 Python，掌握面向对象设计及 STL 常用容器与算法，具备 Qt 桌面应用开发经验。熟悉多线程编程，能运用 RAII 管理互斥锁，通过缩小临界区减少锁竞争。能使用 CMake 构建 C++/CUDA 混合工程，排查编译、链接及运行时异常。",
   },
   {
     title: "CUDA 与并行计算",
     description:
-      "熟悉 CUDA 线程组织、存储层次与原子操作，具备 GPU 端体素块并发分配、TSDF 并行融合及光线投射的开发经验。",
+      "熟悉 CUDA 编程模型和 GPU 存储层次，具备核函数开发与调试经验。能够根据数据依赖关系划分并行任务，优化内存访问并减少线程同步开销。",
   },
   {
     title: "三维重建",
     description:
-      "了解多视图几何与视觉 SLAM 的基本原理，熟悉 RGB-D 配准、相机位姿估计与 TSDF 融合。已完成手持式 RGB-D 实时扫描系统的开发与集成，目前研究激光雷达辅助的大场景 3D Gaussian Splatting（3DGS）分块重建。具备航拍影像与点云联合建模、训练视图筛选及几何先验约束下的高斯优化经验。",
+      "了解多视图几何与视觉 SLAM 的基本原理，熟悉 RGB-D 稠密重建和 3D 高斯泼溅（3DGS）。具备实时三维扫描系统开发经验，能够结合航拍影像与激光雷达点云进行大场景建模和几何优化。",
   },
   {
     title: "计算机图形学",
     description:
-      "熟悉 GPU 渲染管线，理解几何变换、光栅化、纹理采样、抗锯齿与光照着色，了解基于物理的渲染和路径追踪原理。能使用 OpenGL 进行三维交互可视化，使用 GLSL 实现 Shadow Mapping、PCF 和 PCSS。具备 CUDA 实时表面渲染、网格提取及大场景 LoD 渲染优化经验。",
+      "熟悉 OpenGL 图形编程与 GLSL 着色器开发，具备三维交互可视化和大场景实时渲染优化经验。理解光栅化管线与常用光照模型，了解基于物理的渲染（PBR）和光线追踪原理。",
     links: [
       { href: "/notes/graphics-fundamentals/", text: "图形学基础" },
       { href: "/notes/games202-hw1-shadows/#渲染效果", text: "阴影效果对比" },
     ],
   },
   {
-    title: "开发环境与工具",
-    description: "熟练使用 Linux，熟悉 Git 版本管理，能使用 AI 工具辅助开发。",
+    title: "Linux 与开发工具",
+    description:
+      "熟练使用 Linux 进行开发与调试，了解 Shell 脚本编程。熟悉 Git 版本控制，能结合提交记录和代码差异追溯问题来源。使用 AI 工具辅助梳理函数调用关系、编写代码和调试程序，并通过编译与测试验证改动。",
   },
 ];
 

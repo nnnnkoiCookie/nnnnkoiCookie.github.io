@@ -121,12 +121,21 @@ const notes = printable
       <ul class="resume-points">
         {skills.map(item => (
           <li>
-            <strong>{item.title}</strong>　{item.description}
-            {item.links?.map(link => (
-              <a class="skill-link" href={link.href}>
-                {link.text}
-              </a>
-            ))}
+            <span>
+              <strong>{item.title}</strong>　
+            </span>
+            <span>
+              {item.description}
+              {item.links && (
+                <span class="skill-links">
+                  {item.links.map(link => (
+                    <a class="skill-link" href={link.href}>
+                      {link.text}
+                    </a>
+                  ))}
+                </span>
+              )}
+            </span>
           </li>
         ))}
       </ul>

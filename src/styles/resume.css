@@ -516,10 +516,138 @@ details[open] > .section-title::before {
     padding-inline-start: 1.35em;
   }
 }
+@media screen and (min-width: 925px) {
+  .profile-layout {
+    --project-title: #1763a6;
+  }
+  [data-theme="dark"] .profile-layout {
+    --project-title: #8ac7ff;
+  }
+  .print-cv .resume-section {
+    border-top: 0;
+  }
+  .resume-section[open] > .section-title {
+    margin-bottom: 0.8em;
+  }
+  #education .entry + .entry {
+    margin-top: 1.1em;
+  }
+  .project-intro {
+    text-wrap: balance;
+  }
+  .project-index {
+    display: grid;
+    grid-template-columns: 20em minmax(0, 1fr);
+    column-gap: 1.25em;
+  }
+  @media (max-width: 1110px) {
+    .project-index {
+      grid-template-columns: 1fr;
+    }
+  }
+  .project-index a {
+    justify-self: start;
+    text-wrap: balance;
+  }
+  .project-entry {
+    container-type: inline-size;
+  }
+  .project-entry + .project-entry {
+    margin-top: 1.9em;
+  }
+  .profile-layout:not(.print-cv) .project-entry .entry-heading h3 {
+    font-size: 1em;
+  }
+  .profile-layout:not(.print-cv) .project-entry .entry-title {
+    color: var(--project-title);
+    font-size: 1.16em;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .profile-layout:not(.print-cv)
+    .project-entry
+    .entry-title:is(:hover, :focus-visible) {
+    color: var(--project-title);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .project-entry .role {
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .project-entry .role::before {
+    border-color: var(--border);
+    margin-inline: 0.8em;
+  }
+  .project-entry .role span {
+    color: inherit;
+    background: none;
+    padding-inline: 0;
+  }
+  @container (width < 49em) {
+    .project-entry .entry-heading h3 {
+      display: contents;
+    }
+    .project-entry .entry-title {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .project-entry h3 .role::before {
+      display: none;
+    }
+  }
+  .project-entry .entry-stack {
+    font-size: 0.92em;
+    color: var(--muted-foreground);
+  }
+  .project-entry .entry-links {
+    margin-top: 0.35em;
+    font-size: 0.92em;
+  }
+  .project-entry .entry-links a,
+  .skill-link {
+    text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+  }
+  .project-entry .entry-links a:hover,
+  .skill-link:hover {
+    text-decoration-color: currentColor;
+  }
+  .project-entry .resume-points li + li {
+    margin-top: 0.54em;
+  }
+  .project-entry .resume-points li::marker {
+    color: var(--muted-foreground);
+    font-size: 0.85em;
+  }
+  #skills .resume-points {
+    padding-left: 0;
+  }
+  #skills li {
+    display: grid;
+    grid-template-columns: 8.3em minmax(0, 1fr);
+    column-gap: 1em;
+    align-items: baseline;
+    line-height: 1.65;
+  }
+  #skills li + li {
+    margin-top: 0.85em;
+  }
+  #skills li > span:first-child {
+    white-space: nowrap;
+  }
+  #skills li > span + span {
+    font-size: 0.96em;
+    text-wrap: pretty;
+  }
+  .skill-links {
+    display: inline-block;
+    font-size: 0.94em;
+  }
+}
 @media print {
   @page {
     size: A4;
-    margin: 9mm 11mm;
+    margin: 8mm 9mm;
   }
   html:has(.print-cv),
   html:has(.print-cv) body {
@@ -561,7 +689,7 @@ details[open] > .section-title::before {
   }
   .print-cv .resume-content {
     font-size: 9.25pt;
-    line-height: 1.29;
+    line-height: 1.21;
   }
   .print-cv .cv-header {
     margin-bottom: 0.45em;
@@ -575,12 +703,12 @@ details[open] > .section-title::before {
   }
   .print-cv .resume-section {
     border: 0;
-    margin-top: 0.48em;
+    margin-top: 0.35em;
   }
   .print-cv .resume-section[open] > .section-title {
     font-size: 12pt;
     padding-block: 0 0.12em;
-    margin-bottom: 0.28em;
+    margin-bottom: 0.18em;
     break-after: avoid;
   }
   .print-cv .campus-summary > div {
@@ -593,22 +721,22 @@ details[open] > .section-title::before {
     break-inside: avoid;
   }
   .print-cv .entry + .entry {
-    margin-top: 0.65em;
+    margin-top: 0.42em;
   }
   .print-cv .entry-heading {
     margin-bottom: 0.18em;
   }
   .print-cv .resume-points {
-    margin-block: 0.22em;
+    margin-block: 0.13em;
   }
   .print-cv .resume-points li + li {
-    margin-top: 0.15em;
+    margin-top: 0.06em;
   }
   .print-cv .entry-stack {
     margin-top: 0.1em;
   }
   .print-cv .campus-summary > div {
-    padding-block: 0.15em;
+    padding-block: 0.09em;
     break-inside: avoid;
   }
 }

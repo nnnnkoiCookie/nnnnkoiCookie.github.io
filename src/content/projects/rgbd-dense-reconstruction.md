@@ -1,10 +1,9 @@
 ---
 title: "基于 ORB-SLAM 与 Voxel Hashing 的 RGB-D 实时重建系统"
-summary: "基于 C++ 与 CUDA 开发手持式 RGB-D 三维扫描系统，结合 ORB-SLAM2 位姿跟踪与体素哈希建图，实现实时稠密重建与三维表面渲染。"
 description: "使用 C++ 与 CUDA 开发手持式 RGB-D 大规模室内场景三维扫描系统，实现实时位姿跟踪、增量式稠密重建与实时三维表面渲染。"
 detailIntro: "系统以同步采集的彩色图和深度图为输入，通过 ORB-SLAM2 估计相机位姿，在 GPU 上按需分配体素块并更新稀疏 TSDF。扫描期间采用光线投射实时渲染表面，扫描结束后通过 Marching Cubes 提取彩色三角网格。"
 pubDatetime: "2026-12-15T00:00:00+08:00"
-modDatetime: "2026-12-19T00:00:00+08:00"
+modDatetime: "2026-12-20T00:00:00+08:00"
 featured: true
 publish: true
 draft: false
@@ -51,7 +50,7 @@ videos:
     src: "/videos/rgbd-scan.mp4"
     duration: "01:51"
 benchmark:
-  platform: "RTX 3070 Laptop GPU"
+  platform: "3070 Laptop GPU"
   fps: 35
   area: 1000
 highlights:

@@ -25,8 +25,13 @@ const { Content } = await render(about);
   </section>
   <ResumeSections />
   <p id="contact" class="contact-line">
-    欢迎交流三维重建与实时渲染。{
-      profile.email && <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    欢迎交流三维重建、实时渲染以及游戏开发相关内容，对相关研究项目内容感兴趣可进一步交流分享。
+    {
+      profile.email && (
+        <a class="block w-fit" href={`mailto:${profile.email}`}>
+          {profile.email}
+        </a>
+      )
     }
   </p>
 </ProfileLayout>

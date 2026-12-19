@@ -92,7 +92,9 @@ const notes = printable
               ) : "emphasis" in part ? (
                 <strong class="whitespace-nowrap">{part.emphasis}</strong>
               ) : (
-                <a href={part.href}>{part.text}</a>
+                <a class="sm:inline-block" href={part.href}>
+                  {part.text}
+                </a>
               )
             )}
           </p>
@@ -109,7 +111,7 @@ const notes = printable
       ))}
       {!printable && (
         <a class="more-link" href="/projects/">
-          查看全部项目 <span aria-hidden="true">→</span>
+          项目经历介绍 <span aria-hidden="true">→</span>
         </a>
       )}
     </ResumeSection>

@@ -517,12 +517,6 @@ details[open] > .section-title::before {
   }
 }
 @media screen and (min-width: 925px) {
-  .profile-layout {
-    --project-title: #1763a6;
-  }
-  [data-theme="dark"] .profile-layout {
-    --project-title: #8ac7ff;
-  }
   .print-cv .resume-section {
     border-top: 0;
   }
@@ -548,6 +542,14 @@ details[open] > .section-title::before {
   .project-index a {
     justify-self: start;
     text-wrap: balance;
+  }
+}
+@media screen {
+  .profile-layout {
+    --project-title: #1763a6;
+  }
+  [data-theme="dark"] .profile-layout {
+    --project-title: #8ac7ff;
   }
   .project-entry {
     container-type: inline-size;
@@ -604,6 +606,8 @@ details[open] > .section-title::before {
     margin-top: 0.35em;
     font-size: 0.92em;
   }
+}
+@media screen and (min-width: 925px) {
   .project-entry .entry-links a,
   .skill-link {
     text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);

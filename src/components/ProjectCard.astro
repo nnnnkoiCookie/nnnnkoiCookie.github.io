@@ -126,12 +126,18 @@ const links = [
       {intro ?? description}
       {
         benchmark && "psnr" in benchmark && (
-          <span class="inline-block">
-            已完成{benchmark.scene}场景重建，
+          <>
+            现已完成{benchmark.scene}完整重建，
             <span class="whitespace-nowrap">
-              PSNR 达 <strong>{benchmark.psnr} dB</strong>。
+              PSNR <strong>{benchmark.psnr} dB</strong>
             </span>
-          </span>
+            {variant !== "detail" && videos.length > 0 && (
+              <>
+                ，演示可见<a href={href + "#demo"}>主页项目介绍</a>
+              </>
+            )}
+            。
+          </>
         )
       }
       {

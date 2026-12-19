@@ -7,8 +7,9 @@ import { profile } from "@/data/profile";
 import { isPublished } from "@/utils/content-date.mjs";
 
 export async function getStaticPaths() {
-  const projects = await getCollection("projects", ({ data }) =>
-    isPublished(data)
+  const projects = await getCollection(
+    "projects",
+    ({ data }) => isPublished(data) && !data.summaryOnly
   );
   return projects.map(project => ({
     params: { slug: project.id },

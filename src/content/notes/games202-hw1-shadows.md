@@ -1,6 +1,6 @@
 ---
 title: "GAMES202《高质量实时渲染》"
-description: "比较 Shadow Mapping、PCF 和 PCSS 的采样方式与阴影效果。"
+description: "围绕高质量实时渲染中的光照、阴影、材质与光线追踪等专题，整理相关算法的数学原理、渲染流程与实现方法，结合课程作业记录渲染效果及性能优化思路。"
 pubDatetime: "2026-12-16T16:00:00+08:00"
 featured: true
 publish: true

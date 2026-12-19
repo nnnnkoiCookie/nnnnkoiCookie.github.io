@@ -44,6 +44,8 @@ const projects = defineCollection({
     title: z.string(),
     description: z.string(),
     summary: z.string().optional(),
+    summaryOnly: z.boolean().default(false),
+    statusLabel: z.string().min(1).optional(),
     detailIntro: z.string().optional(),
     responsibility: z.string().optional(),
     pubDatetime: contentDate,

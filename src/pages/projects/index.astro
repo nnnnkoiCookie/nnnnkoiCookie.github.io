@@ -4,6 +4,7 @@ import ProjectCard from "@/components/ProjectCard.astro";
 import { getProjects } from "@/utils/getProjects";
 import { profile } from "@/data/profile";
 const projects = await getProjects();
+const groups = Object.groupBy(projects, project => project.data.kind);
 ---
 
 <ProfileLayout
@@ -11,10 +12,6 @@ const projects = await getProjects();
   description="大场景 3DGS、RGB-D 实时稠密重建、实时渲染课程与个人项目。"
 >
   <h1>项目经历</h1>
-  <p class="project-intro">
-    研究方向为三维重建与实时渲染，主要项目包括激光雷达辅助的大场景 3DGS
-    分块重建和基于体素哈希的 RGB-D 实时稠密重建。
-  </p>
   <nav class="project-index" aria-label="项目快速索引">
     {
       projects.map(project => (
@@ -23,10 +20,15 @@ const projects = await getProjects();
     }
   </nav>
   {
-    projects.map(project => (
-      <section class="project-group" id={`project-${project.id}`}>
-        <h2 class="project-kind">{project.data.kind}</h2>
-        <ProjectCard {project} />
+    Object.entries(groups).map(([kind, entries]) => (
+      <section class="project-group" id={`project-${entries[0].id}`}>
+        <h2 class="project-kind">{kind}</h2>
+        {entries.map((project, i) => (
+          <ProjectCard
+            {project}
+            id={i === 0 ? undefined : `project-${project.id}`}
+          />
+        ))}
       </section>
     ))
   }

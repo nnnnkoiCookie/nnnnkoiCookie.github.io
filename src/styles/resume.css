@@ -36,8 +36,7 @@
 .resume-callout a {
   text-decoration: underline;
 }
-.intro p,
-.project-intro {
+.intro p {
   margin-top: 1.1em;
 }
 .resume-callout,
@@ -176,7 +175,7 @@ details[open] > .section-title::before {
 .entry-heading .entry-title {
   color: inherit;
 }
-.entry-heading .entry-title:hover {
+.entry-heading a.entry-title:hover {
   color: var(--accent);
 }
 #education .entry,
@@ -537,9 +536,6 @@ details[open] > .section-title::before {
   #education .entry + .entry {
     margin-top: 1.1em;
   }
-  .project-intro {
-    text-wrap: balance;
-  }
   .project-index {
     display: grid;
     grid-template-columns: 20em minmax(0, 1fr);
@@ -579,7 +575,7 @@ details[open] > .section-title::before {
   }
   .profile-layout:not(.print-cv)
     .project-entry
-    .entry-title:is(:hover, :focus-visible) {
+    a.entry-title:is(:hover, :focus-visible) {
     color: var(--project-title);
     text-decoration: underline;
     text-underline-offset: 0.2em;

@@ -5,7 +5,7 @@ export const profile = {
   name: "胡晓伟",
   englishName: "Hu Xiaowei",
   headline: "计算机科学与技术硕士在读",
-  target: "三维重建算法、游戏引擎开发、客户端开发",
+  target: "游戏引擎开发、三维重建算法、客户端开发",
   intro:
     "胡晓伟，浙江理工大学计算机科学与技术硕士研究生，在浙江大学计算机辅助设计与图形系统全国重点实验室实习。研究大场景 3DGS 重建，使用 C++ 和 CUDA 开发 RGB-D 实时稠密重建系统。",
   github: "https://github.com/nnnnkoiCookie",

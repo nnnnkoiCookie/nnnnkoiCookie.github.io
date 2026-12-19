@@ -2,9 +2,10 @@
 import type { CollectionEntry } from "astro:content";
 type Props = {
   project: CollectionEntry<"projects">;
+  id?: string;
   variant?: "summary" | "detail" | "cv";
 };
-const { project, variant = "summary" } = Astro.props;
+const { project, id, variant = "summary" } = Astro.props;
 const {
   title,
   description,
@@ -13,6 +14,8 @@ const {
   responsibility,
   stack,
   status,
+  statusLabel,
+  summaryOnly,
   kind,
   role,
   period,
@@ -31,7 +34,8 @@ const {
 const href = `/projects/${project.id}/`;
 const label = kind === "课程实践" ? "课程主题" : "技术栈";
 const Heading = variant === "detail" ? "h1" : "h3";
-const TitleTag = variant === "detail" ? "span" : "a";
+const linkToDetails = variant !== "detail" && !summaryOnly;
+const TitleTag = linkToDetails ? "a" : "span";
 const intro =
   variant === "detail"
     ? detailIntro
@@ -56,12 +60,12 @@ const shortcuts = videos.flatMap(video =>
     : []
 );
 const links = [
-  ...(variant === "detail"
-    ? []
-    : [{ href, text: variant === "cv" ? "主页详情" : "项目详情" }]),
-  ...(shortcuts.length && variant !== "detail"
+  ...(linkToDetails
+    ? [{ href, text: variant === "cv" ? "主页详情" : "项目详情" }]
+    : []),
+  ...(shortcuts.length && linkToDetails
     ? shortcuts
-    : videos.length && variant !== "detail"
+    : videos.length && linkToDetails
       ? [{ href: href + "#demo", text: "项目演示" }]
       : []),
   ...(demo ? [{ href: demo, text: "外部演示" }] : []),
@@ -76,6 +80,7 @@ const links = [
 ---
 
 <article
+  id={id}
   class:list={[
     "entry",
     "project-entry",
@@ -85,10 +90,8 @@ const links = [
   {
     cover && variant !== "cv" && (
       <a
-        href={variant === "detail" ? cover : href}
-        aria-label={
-          variant === "detail" ? `放大${title}效果图` : `查看${title}`
-        }
+        href={linkToDetails ? href : cover}
+        aria-label={linkToDetails ? `查看${title}` : `放大${title}效果图`}
       >
         <img
           src={cover}
@@ -105,7 +108,8 @@ const links = [
     <div class="entry-heading">
       <Heading>
         <TitleTag
-          {...variant === "detail" ? {} : { class: "entry-title", href }}
+          class={variant === "detail" ? undefined : "entry-title"}
+          href={linkToDetails ? href : undefined}
         >
           {
             title
@@ -117,9 +121,15 @@ const links = [
               )
           }
         </TitleTag>
-        <span class="role"><span>{role || kind}</span></span>
+        {
+          (kind !== "课程实践" || variant !== "summary") && (
+            <span class="role">
+              <span>{role || kind}</span>
+            </span>
+          )
+        }
       </Heading>
-      <span class="entry-time">{period || status}</span>
+      <span class="entry-time">{period || statusLabel || status}</span>
     </div>
     <p>
       {variant === "cv" && <strong class="entry-label">项目概述</strong>}
@@ -131,7 +141,7 @@ const links = [
             <span class="whitespace-nowrap">
               PSNR <strong>{benchmark.psnr} dB</strong>
             </span>
-            {variant !== "detail" && videos.length > 0 && (
+            {linkToDetails && videos.length > 0 && (
               <>
                 ，演示可见<a href={href + "#demo"}>主页项目介绍</a>
               </>

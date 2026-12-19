@@ -1,13 +1,14 @@
 ---
-title: "GAMES202：高质量实时渲染"
-description: "在课程的 WebGL 框架中使用 JavaScript 和 GLSL 实现实时阴影，对照硬阴影、PCF 和 PCSS 的渲染效果。"
+title: "GAMES202《高质量实时渲染》"
+description: "围绕实时渲染中的画质与性能权衡，学习实时阴影、环境光照、全局光照、基于物理的着色及实时光线追踪等技术，结合课程实践掌握预计算、屏幕空间计算与时空滤波等渲染优化方法。"
 pubDatetime: "2026-12-15T00:00:00+08:00"
 featured: false
 publish: true
 draft: false
 kind: "课程实践"
 status: "学习中"
-stack: ["光栅化", "着色", "实时阴影"]
+stack:
+  ["实时阴影", "环境光照", "全局光照", "PBR", "实时光线追踪", "抗锯齿与降噪"]
 role: "课程学习"
 order: 100
 includeInCV: false

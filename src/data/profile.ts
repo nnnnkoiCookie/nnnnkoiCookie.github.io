@@ -5,14 +5,15 @@ export const profile = {
   name: "胡晓伟",
   englishName: "Hu Xiaowei",
   headline: "计算机科学与技术硕士在读",
-  target: "三维重建、图形算法与实时渲染",
+  target: "三维重建算法、游戏引擎开发、客户端开发",
   intro:
     "胡晓伟，浙江理工大学计算机科学与技术硕士研究生，在浙江大学计算机辅助设计与图形系统全国重点实验室实习。研究大场景 3DGS 重建，使用 C++ 和 CUDA 开发 RGB-D 实时稠密重建系统。",
   github: "https://github.com/nnnnkoiCookie",
   email: "HuXiaowei_200211@163.com",
   location: "浙江杭州",
-  // 确定后填写到岗时间与实习周期，正式公开版 PDF 就绪后再填写 resumeUrl。
-  availability: "",
+  availability:
+    "可立即到岗，每周 5 天，可连续实习 3 个月以上，完整覆盖一个项目周期",
+  // 正式公开版 PDF 就绪后再填写 resumeUrl。
   resumeUrl: "",
   avatar: "/images/hu-xiaowei.jpg",
 };
@@ -25,6 +26,7 @@ export type Education = {
   gpa: string;
   rank: string;
   courses?: { name: string; score: number }[];
+  englishTests?: { name: string; score: number }[];
 };
 
 export const education: Education[] = [
@@ -49,6 +51,10 @@ export const education: Education[] = [
     period: "2021.09 – 2025.06",
     gpa: "3.57 / 4.5",
     rank: "26 / 177",
+    englishTests: [
+      { name: "CET-4", score: 563 },
+      { name: "CET-6", score: 437 },
+    ],
   },
 ];
 
@@ -121,7 +127,7 @@ export const awards = [
   },
   {
     category: "个人荣誉",
-    name: "浙江省优秀毕业生（本科）、亚（残）运会火炬手、三好学生、校十佳志愿者（志愿服务 679 小时）、CET-6",
+    name: "浙江省优秀毕业生（本科）、亚（残）运会火炬手、三好学生、校十佳志愿者（志愿服务 679 小时）",
   },
 ];
 

@@ -94,13 +94,23 @@
   flex-shrink: 0;
   color: var(--muted-foreground);
 }
-.cv-target {
-  margin-top: 0.72em;
-  text-wrap: balance;
+.cv-preferences {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
+  row-gap: 0.26em;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.72em auto 0;
+  text-align: left;
 }
-.cv-availability {
-  margin-top: 0.5em;
-  color: var(--accent);
+.cv-preferences dt {
+  color: var(--section-heading);
+  font-weight: 700;
+}
+.cv-preferences dd {
+  text-wrap: balance;
+  word-break: keep-all;
 }
 .print-actions {
   margin-top: 2em;
@@ -174,6 +184,7 @@ details[open] > .section-title::before {
   container-type: inline-size;
 }
 .academic-results,
+.english-results,
 .course-results,
 .course-results ul {
   display: flex;
@@ -475,7 +486,7 @@ details[open] > .section-title::before {
   .cv-contact a[href^="mailto:"] + a {
     border: 0;
   }
-  .cv-target {
+  .cv-preferences {
     font-size: 0.98em;
   }
   .entry-heading {
@@ -702,8 +713,9 @@ details[open] > .section-title::before {
     font-size: 18pt;
     margin-bottom: 0.25em;
   }
-  .print-cv .cv-target {
+  .print-cv .cv-preferences {
     margin-top: 0.35em;
+    row-gap: 0.1em;
   }
   .print-cv .resume-section {
     border: 0;

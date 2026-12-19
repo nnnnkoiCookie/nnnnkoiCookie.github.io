@@ -38,14 +38,18 @@ import { profile } from "@/data/profile";
       </a>
       <a href={profile.github}><Github aria-hidden="true" />GitHub</a>
     </nav>
-    <p class="cv-target">
-      <strong>{profile.target}</strong>
-    </p>
-    {
-      profile.availability && (
-        <p class="cv-availability">{profile.availability}</p>
-      )
-    }
+    <dl class="cv-preferences">
+      <dt>求职意向：</dt>
+      <dd>{profile.target}</dd>
+      {
+        profile.availability && (
+          <>
+            <dt>到岗时间：</dt>
+            <dd>{profile.availability}</dd>
+          </>
+        )
+      }
+    </dl>
   </header>
   <ResumeSections printable />
   <footer class="print-actions">

@@ -17,7 +17,6 @@ const { Content } = await render(about);
   <section class="intro" id="about" aria-labelledby="intro-title">
     <h1 id="intro-title">{profile.englishName}</h1>
     <Content />
-    {profile.availability && <p>{profile.availability}</p>}
     <div class="resume-callout">
       <a href="/cv/">查看完整简历</a>
       {profile.resumeUrl && <a href={profile.resumeUrl}>下载 PDF</a>}

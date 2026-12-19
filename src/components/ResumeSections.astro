@@ -50,6 +50,15 @@ const notes = printable
             <span>
               专业排名 <strong>{item.rank}</strong>
             </span>
+            {item.englishTests && item.englishTests.length > 0 && (
+              <span class="english-results">
+                {item.englishTests.map(test => (
+                  <span>
+                    {test.name}（<strong>{test.score}</strong>）
+                  </span>
+                ))}
+              </span>
+            )}
           </p>
           {item.courses && item.courses.length > 0 && (
             <div class="course-results">
@@ -167,7 +176,7 @@ const notes = printable
 }
 {
   notes.length > 0 && (
-    <ResumeSection id="notes" title="精选学习笔记">
+    <ResumeSection id="notes" title="学习笔记">
       <ul class="resume-notes">
         {notes.map(note => (
           <li>

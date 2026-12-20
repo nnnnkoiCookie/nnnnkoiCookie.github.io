@@ -68,19 +68,19 @@ export const internships = [
     advisor: "许威威",
     period: "2025.07 – 至今",
     description: [
-      "研究学习方向涉及计算机图形学、三维重建，结合 GAMES101、202 系列课程学习渲染相关内容。实践开发了手持式 ",
+      "研究方向涉及计算机图形学与三维重建，结合 GAMES101、GAMES202 及 LearnOpenGL 学习图形渲染相关知识。开发了手持式 ",
       {
         text: "RGB-D 实时扫描系统",
         href: "/projects/rgbd-dense-reconstruction/",
       },
-      "，能高效完成超 ",
+      "，完成约 ",
       { emphasis: "1,000 m²" },
-      " 室内场景重建，目前着手研究",
+      " 室内场景重建。目前开展",
       {
         text: "大场景 3DGS 分块重建与几何质量优化",
         href: "/projects/large-scene-3dgs/",
       },
-      "。",
+      "研究。",
     ],
   },
 ];

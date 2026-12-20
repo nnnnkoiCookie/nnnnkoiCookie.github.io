@@ -79,6 +79,7 @@ const projects = defineCollection({
         z.object({
           scene: z.string().min(1),
           psnr: z.number().positive(),
+          trainingHours: z.number().positive().optional(),
         }),
         z.object({
           platform: z.string().min(1),

@@ -15,7 +15,7 @@ const playlist = videos.length > 1;
     id={!playlist ? first.id : undefined}
   >
     <video
-      src={`${first.src}?v=2`}
+      src={`${first.src}?v=3`}
       poster={first.poster}
       aria-label={first.title}
       controls
@@ -39,7 +39,7 @@ const playlist = videos.length > 1;
                     id={video.id}
                     data-astro-prefetch="false"
                     data-astro-reload
-                    href={`${video.src}?v=2`}
+                    href={`${video.src}?v=3`}
                     aria-current={video === first ? "true" : undefined}
                     aria-label={`播放${video.title}，${video.duration}`}
                   >

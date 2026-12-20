@@ -137,13 +137,16 @@ const links = [
       {
         benchmark && "psnr" in benchmark && (
           <>
-            现已完成{benchmark.scene}完整重建，
+            已完成{benchmark.scene}场景重建，
             <span class="whitespace-nowrap">
-              PSNR <strong>{benchmark.psnr} dB</strong>
+              PSNR 达 <strong>{benchmark.psnr} dB</strong>
             </span>
-            {linkToDetails && videos.length > 0 && (
+            {variant !== "summary" && benchmark.trainingHours && (
               <>
-                ，演示可见<a href={href + "#demo"}>主页项目介绍</a>
+                。全场景训练耗时约{" "}
+                <strong class="whitespace-nowrap">
+                  {benchmark.trainingHours} h
+                </strong>
               </>
             )}
             。

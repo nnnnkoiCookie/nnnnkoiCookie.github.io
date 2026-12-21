@@ -135,18 +135,7 @@ const notes = printable
             <span>
               <strong>{item.title}</strong>　
             </span>
-            <span>
-              {item.description}
-              {item.links && (
-                <span class="skill-links">
-                  {item.links.map(link => (
-                    <a class="skill-link" href={link.href}>
-                      {link.text}
-                    </a>
-                  ))}
-                </span>
-              )}
-            </span>
+            <span>{item.description}</span>
           </li>
         ))}
       </ul>

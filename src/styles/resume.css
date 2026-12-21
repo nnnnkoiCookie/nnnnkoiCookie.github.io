@@ -323,10 +323,6 @@ details[open] > .section-title::before {
 .resume-notes li + li {
   margin-top: 0.62em;
 }
-.skill-link {
-  display: inline-block;
-  margin-inline-start: 0.55em;
-}
 .update-date {
   font-size: 0.84em;
   color: var(--muted-foreground);
@@ -615,12 +611,10 @@ details[open] > .section-title::before {
   }
 }
 @media screen and (min-width: 925px) {
-  .project-entry .entry-links a,
-  .skill-link {
+  .project-entry .entry-links a {
     text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
   }
-  .project-entry .entry-links a:hover,
-  .skill-link:hover {
+  .project-entry .entry-links a:hover {
     text-decoration-color: currentColor;
   }
   .project-entry .resume-points li + li {
@@ -635,7 +629,7 @@ details[open] > .section-title::before {
   }
   #skills li {
     display: grid;
-    grid-template-columns: 8.3em minmax(0, 1fr);
+    grid-template-columns: 11em minmax(0, 1fr);
     column-gap: 1em;
     align-items: baseline;
     line-height: 1.65;
@@ -649,10 +643,6 @@ details[open] > .section-title::before {
   #skills li > span + span {
     font-size: 0.96em;
     text-wrap: pretty;
-  }
-  .skill-links {
-    display: inline-block;
-    font-size: 0.94em;
   }
 }
 @media print {
@@ -683,7 +673,6 @@ details[open] > .section-title::before {
       .identity,
       .print-actions,
       .resume-callout,
-      .skill-link,
       .entry-links
     ) {
     display: none;
